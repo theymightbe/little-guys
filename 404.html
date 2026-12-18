@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hello? is your mind somewhere else?</title>
+<!-- Everything is in this one file, because it can be shown at any address. -->
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;padding:20px;box-sizing:border-box;background:#daac6c;color:#212029;font:17px/1.6 Verdana,Geneva,sans-serif;text-align:center}img{image-rendering:pixelated}p{margin:0}a{color:#212029}</style>
+</head>
+<body>
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAiCAYAAAAge+tMAAAA7klEQVR42u3YYQqDMAwFYA+z03g88SruMoNdJSNCxqNL2ygsSaGBR9n84Wemcboss2bNmjXrD0WwYnKj6UUkqyTzAXxhCN63/cyxHeUB5EAzrkQLnNGc95POZMKraI6gEZ4Fr4IliNUSia92u4cOh99FR8LVblvRkef6D3p9rGdqUG27N5xkDGKn78BllLp2m3fagvU+c3hUusPL+TwEXANb4fj9kHD5xdLArUnXcWvCO35l/AkWV1c4p5wqPThiMSE3IevtPQv6EryGjoKb8BnR3Qu1heZ4/08x4Q2dzvXsidOmAU79UohGeynkVh8tx6P2fGTFUgAAAABJRU5ErkJggg==" width="276" height="204" alt="an egg">
+<h1 style="margin:0;font-size:24px">There's no page here. There's an egg.</h1>
+<p>It isn't yours. <a id="home" href="/">Go back to the little guys.</a></p>
+<script>/* on github.io the site lives one folder down */ if (/\.github\.io$/.test(location.hostname)) { var f = location.pathname.split("/")[1]; if (f) document.getElementById("home").href = "/" + f + "/"; }</script>
+</body>
+</html>

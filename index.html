@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Guys: a little guy. a lot of noise.</title>
+<meta name="description" content="Hatch and raise an unpredictable companion, make songs together, win ridiculous hats. Part virtual pet, part music maker, part beautiful nonsense.">
+<meta name="theme-color" content="#3a3560">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Little Guys">
+<meta property="og:title" content="Little Guys">
+<meta property="og:description" content="A little guy. A lot of noise. Part virtual pet, part music maker, part beautiful nonsense.">
+<!-- These two need the full address. Change them if the site ever moves. -->
+<meta property="og:url" content="https://theymightbe.github.io/little-guys/">
+<meta property="og:image" content="https://theymightbe.github.io/little-guys/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A round blue creature in a wool hat sings in a garden, next to the words little guys, a little guy. a lot of noise.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/little-guys.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js" defer></script>
+<script src="js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">skip to the little guys</a>
+<div id="page">
+
+<header class="banner" id="top">
+  <div class="words">
+    <h1><span class="sr">Little Guys</span><span class="logo" aria-hidden="true"><i style="--i:5;--k:0" data-c=""></i><i style="--i:4;--k:1" data-c=""></i><i style="--i:3;--k:2" data-c="t"></i><i style="--i:2;--k:3" data-c="t"></i><i style="--i:1;--k:4" data-c=""></i><i style="--i:0;--k:5" data-c="e"></i> <i style="--i:2;--k:7" data-c="g"></i><i style="--i:3;--k:8" data-c="u"></i><i style="--i:4;--k:9" data-c="y"></i><i style="--i:5;--k:10" data-c="s"></i></span></h1>
+    <p class="tag">a little guy.<br><em>a lot of noise.</em></p>
+    <p class="pitch"><b>Part virtual pet, part music maker, part beautiful nonsense.</b> You hatch an egg and play it some notes. It eats them, grows up, and sings them back at you. Then it leaves.</p>
+    <p class="cta">
+      <a class="btn big" id="play" href="#what" data-play hidden>play little guys</a>
+      <button type="button" class="btn big js" id="sing">make him sing</button>
+      <a class="btn" href="#adopt">adopt one</a>
+    </p>
+    <p class="now js" id="now">A real song from the game. He wrote it, so it isn't our fault.</p>
+  </div>
+  <div class="star-spot">
+    <div class="bubble" id="star-says"><span aria-hidden="true">oh, it's you.</span></div>
+    <button type="button" class="guy" id="star" aria-label="poke the little guy"><span class="sp star"></span></button>
+  </div>
+</header>
+
+<nav class="box side-a" aria-label="Main">
+  <h2>go places</h2>
+  <ul>
+    <li><a href="#what">what is this</a></li>
+    <li><a href="#him">about him</a></li>
+    <li><a href="#adopt">adoption center</a></li>
+    <li><a href="#music">feed him notes</a></li>
+    <li><a href="#games">fourteen games</a></li>
+    <li><a href="#sounds">hats and noises</a></li>
+    <li><a href="#tournament">tournament</a></li>
+    <li><a href="#pictures">pictures</a></li>
+    <li><a href="#status">is it done?</a></li>
+    <li data-github hidden><a data-github-link href="#status">github</a></li>
+  </ul>
+  <p class="toggles js">
+    <button type="button" id="t-sound" aria-pressed="true">sound: on</button>
+    <button type="button" id="t-move" aria-pressed="true">wiggling: on</button>
+  </p>
+</nav>
+
+<main id="main">
+
+<section class="box" id="what" style="--bar:#e08a4a">
+  <h2>what is this thing?</h2>
+  <div class="in intro">
+    <p>Hatch and raise your own unpredictable companion, create songs together, tackle rhythm and melody challenges, and compete in musical tournaments. Discover different personalities, unlock ridiculous hats and accessories, experiment with new instruments, singing voices, and musical styles, and meet an ever-growing collection of strange little guys.</p>
+    <p>Every creature has its own personality, musical talents, and dreams.</p>
+  </div>
+  <div class="in toybox">
+    <div class="toy">
+      <i class="loop" aria-hidden="true"></i>
+      <div class="shell">
+        <p class="brand logo" aria-hidden="true"><i style="--i:5;--k:0" data-c=""></i><i style="--i:4;--k:1" data-c=""></i><i style="--i:3;--k:2" data-c="t"></i><i style="--i:2;--k:3" data-c="t"></i><i style="--i:1;--k:4" data-c=""></i><i style="--i:0;--k:5" data-c="e"></i> <i style="--i:2;--k:7" data-c="g"></i><i style="--i:3;--k:8" data-c="u"></i><i style="--i:4;--k:9" data-c="y"></i><i style="--i:5;--k:10" data-c="s"></i></p>
+        <div class="screen"><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/hatch-still.png"><img id="clip" src="img/clips/hatch.png" width="240" height="240" alt="an egg hatches into a small blue guy who says he heard you through the shell"></picture></div>
+        <p class="nubs js">
+          <button type="button" id="nub-a" aria-label="previous"><span class="sp icon" style="--c:0"></span></button>
+          <button type="button" id="nub-b" aria-label="next"><span class="sp icon" style="--c:1"></span></button>
+          <button type="button" id="nub-c" aria-label="pause or play the picture"><span class="sp icon" style="--c:2"></span></button>
+        </p>
+      </div>
+      <p class="small">These are recordings of the real game. The keychain isn't real. We checked.</p>
+    </div>
+    <div class="steps">
+      <p>He lives in a small synthesizer. One visit goes like this. Pick a step.</p>
+      <ol id="steps">
+<li><button type="button" data-clip="hatch" data-alt="an egg hatches into a small blue guy who says he heard you through the shell" aria-pressed=true>hatch him</button><p>Press one key. That's his home key now. Low keys make him sad. High keys make him cheerful. No pressure.</p></li>
+<li><button type="button" data-clip="feed" data-alt="the little guy catches cookies and grows bigger" aria-pressed=false>feed him</button><p>Play something short, then stop. He eats it. Good ones are worth up to five cookies. He'll also tell you what he thinks.</p></li>
+<li><button type="button" data-clip="game" data-alt="the little guy watches while you copy his tune on the lights" aria-pressed=false>copy him</button><p>As a teen he plays you a tune and you play it back. Sometimes it's hidden notes, or drums, or bedtime. There are fourteen games and he picks.</p></li>
+<li><button type="button" data-clip="drum" data-alt="a drum pattern fills in above the little guy while he bounces" aria-pressed=false>drum for him</button><p>Tap a tempo. Then drum. It loops, and it keeps everything you add, so think about what you're doing. Or don't.</p></li>
+<li><button type="button" data-clip="sing" data-alt="the little guy sings while cookies and music notes float out of his head" aria-pressed=false>let him sing</button><p>He writes a song out of what you fed him. He names it, he sings it, and he leaves two bars in the middle for you.</p></li>
+<li><button type="button" data-clip="battle" data-alt="the little guy sings against an eggplant in a cape while three judges wait" aria-pressed=false>send him off</button><p>If the song came out the way he dreamed, he asks to go to a tournament. You're not invited to help.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="box" id="him" style="--bar:#78a8b8">
+  <h2>he's small. he's loud. he has opinions.</h2>
+  <div class="in">
+    <p>He starts as an egg and gets worse from there. How you play decides how he turns out, so whatever happens, it was you.</p>
+    <ul class="growth">
+<li><span class="sp grow" style="--c:0" aria-hidden="true"></span><b>egg</b><q>zzz</q></li>
+<li><span class="sp grow" style="--c:1" aria-hidden="true"></span><b>baby</b><q>oh, it's you.</q></li>
+<li><span class="sp grow" style="--c:2" aria-hidden="true"></span><b>youth</b><q>i'm growing up. it's not all fun.</q></li>
+<li><span class="sp grow" style="--c:3" aria-hidden="true"></span><b>teen</b><q>i act tough. it's mostly the age.</q></li>
+<li><span class="sp grow" style="--c:4" aria-hidden="true"></span><b>adult</b><q>i used to be an egg. simpler times.</q></li>
+<li><span class="sp grow" style="--c:5" aria-hidden="true"></span><b>ultimate</b><q>yes, this is my real color.</q></li>
+    </ul>
+    <p>The golden one is rare. He'll mention it. There are also three secret ones, and they depend on how you play. We've already said too much.</p>
+
+    <h3>look after him</h3>
+    <p>He gets cold. He gets hungry. He won't suffer quietly.</p>
+    <div class="care">
+      <div class="pen" id="pen">
+        <div class="bubble" id="pen-says"><span aria-hidden="true">is there a draft? i feel a draft.</span></div>
+        <span class="sp star" id="pen-guy"></span>
+        <span class="bits" aria-hidden="true"></span>
+      </div>
+      <table>
+        <caption>how he is</caption>
+        <tr><th scope="row">name</th><td>cozy gummy</td></tr>
+        <tr><th scope="row">warmth</th><td><meter id="m-warm" min="0" max="10" value="2">2 of 10</meter></td></tr>
+        <tr><th scope="row">lunch</th><td><meter id="m-food" min="0" max="10" value="5">5 of 10</meter></td></tr>
+        <tr class="js"><th scope="row">do something</th><td><button type="button" id="b-warm">warmer</button> <button type="button" id="b-cool">cooler</button> <button type="button" id="b-food">drop food</button></td></tr>
+      </table>
+    </div>
+
+    <h3>he doesn't speak your language yet</h3>
+    <p>At first it's mostly noises. Every song you make together, you understand a little more. It doesn't help as much as you'd think.</p>
+    <div class="tongue">
+      <p class="bubble flat" aria-live="polite" id="tongue">muvu been yoyanaki. hata exhausting.</p>
+      <p class="js"><label for="songs">after <b id="songs-n">10</b> songs</label><input type="range" id="songs" min="0" max="4" value="1" step="1" aria-valuetext="10 songs"></p>
+    </div>
+  </div>
+</section>
+
+<section class="box" id="adopt" style="--bar:#c8729a">
+  <h2>adoption center <span class="new">new!</span></h2>
+  <div class="in">
+    <p>These are real ones. The game puts each guy together from parts: 26 kinds of head, 53 kinds of hair, and some regrettable glasses. Pick one. He's already judging you. The title at the top will take his colors, the way it does in the game.</p>
+    <ul class="pound" id="pound">
+<li><button type="button" data-i="0" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:0" aria-hidden="true"></span></span>fruity potato</button></li>
+<li><button type="button" data-i="1" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:1" aria-hidden="true"></span></span>bucket burr</button></li>
+<li><button type="button" data-i="2" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:2" aria-hidden="true"></span></span>sailor puff</button></li>
+<li><button type="button" data-i="3" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:3" aria-hidden="true"></span></span>royal blob</button></li>
+<li><button type="button" data-i="4" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:4" aria-hidden="true"></span></span>top hat sock</button></li>
+<li><button type="button" data-i="5" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:5" aria-hidden="true"></span></span>pirate mech</button></li>
+<li><button type="button" data-i="6" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:6" aria-hidden="true"></span></span>sombrero cup</button></li>
+<li><button type="button" data-i="7" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:7" aria-hidden="true"></span></span>cowboy fox</button></li>
+<li><button type="button" data-i="8" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:8" aria-hidden="true"></span></span>copter blob</button></li>
+<li><button type="button" data-i="9" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:9" aria-hidden="true"></span></span>pilot gummy</button></li>
+<li><button type="button" data-i="10" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:10" aria-hidden="true"></span></span>woolly dumpling</button></li>
+<li><button type="button" data-i="11" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:11" aria-hidden="true"></span></span>royal toaster</button></li>
+<li><button type="button" data-i="12" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:12" aria-hidden="true"></span></span>moth rug</button></li>
+<li><button type="button" data-i="13" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:13" aria-hidden="true"></span></span>jester mop</button></li>
+<li><button type="button" data-i="14" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:14" aria-hidden="true"></span></span>mossy pinecone</button></li>
+<li><button type="button" data-i="15" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:15" aria-hidden="true"></span></span>viking mop</button></li>
+<li><button type="button" data-i="16" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:16" aria-hidden="true"></span></span>daisy popcorn</button></li>
+<li><button type="button" data-i="17" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:17" aria-hidden="true"></span></span>traffic gummy</button></li>
+    </ul>
+    <form class="paper js" id="paper">
+      <span class="crop big"><span class="sp cast" id="chosen" style="--r:0"></span></span>
+      <div>
+        <p class="kind">kind of guy: <b id="kind">fruity potato</b></p>
+        <p class="bubble flat"><span id="cast-says">well? play something.</span></p>
+        <p><label for="pet-name">name him</label> <input id="pet-name" maxlength="16" autocomplete="off" placeholder="kevin"></p>
+        <p><button type="submit" class="btn">adopt him</button></p>
+      </div>
+      <div class="cert" id="cert" hidden>
+        <canvas id="cert-pic" width="640" height="400" role="img" aria-label="adoption certificate"></canvas>
+        <p><a class="btn" id="cert-save" download="little-guy.png" href="#adopt">save the certificate</a> <span class="small">It isn't legally binding. He thinks it is.</span></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="box" id="music" style="--bar:#6f9a5c">
+  <h2>musical talent optional.</h2>
+  <div class="in">
+    <p>Play something, then stop. He'll eat it. He remembers your notes, and at the end they're his song, so you can't say you weren't involved.</p>
+    <div class="table js" id="table">
+      <div class="bubble" id="table-says"><span aria-hidden="true">i'm hungry. i eat notes. play.</span></div>
+      <span class="sp star" id="table-guy"></span>
+      <p class="cookies" id="cookies" aria-hidden="true"></p>
+      <div class="keys" id="keys" role="group" aria-label="eight notes"></div>
+    </div>
+    <p class="small">This one is a toy for the website, with the game's real sounds. Letters A to K work too. The real thing has 27 keys, chords, drums, and consequences.</p>
+  </div>
+</section>
+
+<section class="box" id="games" style="--bar:#7a6cc0">
+  <h2>fourteen games. he picks. <span class="new">new!</span></h2>
+  <div class="in">
+    <p>Once he's a teen he wants to play something. One game a visit. Six are there from the start. These eight turn up as you make more songs, because he didn't trust you yet.</p>
+    <ul class="games">
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/finish-my-song-still.png"><img data-clip="finish-my-song" src="img/clips/finish-my-song.png" width="240" height="240" loading="lazy" decoding="async" alt="he sings a tune and waits for you to pick an ending"></picture><b>finish my song</b><p>He stops one note early. You can fix it, or you can live like that.</p><small>after 1 song</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/let-us-talk-still.png"><img data-clip="let-us-talk" src="img/clips/let-us-talk.png" width="240" height="240" loading="lazy" decoding="async" alt="the words play three notes above the little guy"></picture><b>let us talk</b><p>You play three notes. He plays three back. It goes better than most conversations.</p><small>after 4 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/hide-and-seek-still.png"><img data-clip="hide-and-seek" src="img/clips/hide-and-seek.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy behind a meter that says warmer"></picture><b>hide and seek</b><p>He hides on a key and hums. You find him. Then he hides again.</p><small>after 9 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/musical-statues-still.png"><img data-clip="musical-statues" src="img/clips/musical-statues.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy dancing under the words play while i dance"></picture><b>musical statues</b><p>Play while he dances. Let go when he freezes. He's good at this. Are you?</p><small>after 16 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/bedtime-still.png"><img data-clip="bedtime" src="img/clips/bedtime.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy falls asleep"></picture><b>bedtime</b><p>Five slow notes and he's asleep. Rush it and he'll notice.</p><small>after 30 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/the-conductor-still.png"><img data-clip="the-conductor" src="img/clips/the-conductor.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy sings above three meters for power, speed and mood"></picture><b>the conductor</b><p>Power, speed and mood, on three knobs. You're in charge of him now. Briefly.</p><small>after 50 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/remember-me-still.png"><img data-clip="remember-me" src="img/clips/remember-me.png" width="240" height="240" loading="lazy" decoding="async" alt="a guy in a pirate hat asks you to play his notes back"></picture><b>remember me?</b><p>Somebody you raised comes back with four notes. Play them back. No pressure.</p><small>after 80 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/the-wrong-note-still.png"><img data-clip="the-wrong-note" src="img/clips/the-wrong-note.png" width="240" height="240" loading="lazy" decoding="async" alt="the words spot the wrong note above the little guy"></picture><b>the wrong note</b><p>He sings your own tune with a mistake in it. Find it. He'd rather not discuss it.</p><small>after 120 songs</small></li>
+    </ul>
+    <div class="reunion">
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/family-reunion-still.png"><img data-clip="family-reunion" src="img/clips/family-reunion.png" width="240" height="240" loading="lazy" decoding="async" alt="three former guys in a pirate hat, a sailor hat and a crown sing together"></picture>
+      <div><h3>family reunion</h3><p>Every fifty songs, three guys you raised come back and sing one together. You don't have to do anything. You just sit there, like at any family thing.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="box" id="sounds" style="--bar:#d2a83c">
+  <h2>there are so many ways to sound terrible.</h2>
+  <div class="in">
+    <h3>voices</h3>
+    <p>Thirty singing voices come with the egg. You don't choose. Here are twelve of them saying nothing.</p>
+    <p class="voices js" id="voices">
+<button type="button" data-v="robot">robot</button>
+<button type="button" data-v="opera">opera</button>
+<button type="button" data-v="chipmunk">chipmunk</button>
+<button type="button" data-v="ogre">ogre</button>
+<button type="button" data-v="goat">goat</button>
+<button type="button" data-v="ghost">ghost</button>
+<button type="button" data-v="duck">duck</button>
+<button type="button" data-v="yodel">yodel</button>
+<button type="button" data-v="radio">radio</button>
+<button type="button" data-v="frog">frog</button>
+<button type="button" data-v="grandma">grandma</button>
+<button type="button" data-v="diva">diva</button>
+    </p>
+    <p>He knows 35 kinds of song. Among them: disco, ragtime, sea shanty, boogie shuffle, tango, bossa nova, baroque, bluegrass, techno, jig, vaporwave, and lullaby. He can't promise you'll sleep.</p>
+
+    <h3>hats</h3>
+    <p>There are 23. He wins them. From then on, some of them hatch wearing one. Nobody knows how that works in there.</p>
+    <div class="rack">
+      <div class="mirror"><span class="sp hat" id="hat-big" style="--c:2;--r:0"></span><b id="hat-name" aria-live="polite">beanie</b></div>
+      <ul id="hats">
+<li><button type="button" data-i="0" aria-pressed="false" aria-label="no hat" title="no hat"><span class="sp hat" style="--c:0;--r:0" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="1" aria-pressed="false" aria-label="party hat" title="party hat"><span class="sp hat" style="--c:1;--r:0" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="2" aria-pressed="true" aria-label="beanie" title="beanie"><span class="sp hat" style="--c:2;--r:0" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="3" aria-pressed="false" aria-label="cap" title="cap"><span class="sp hat" style="--c:3;--r:0" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="4" aria-pressed="false" aria-label="daisy crown" title="daisy crown"><span class="sp hat" style="--c:4;--r:0" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="5" aria-pressed="false" aria-label="top hat" title="top hat"><span class="sp hat" style="--c:5;--r:0" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="6" aria-pressed="false" aria-label="cowboy hat" title="cowboy hat"><span class="sp hat" style="--c:6;--r:0" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="7" aria-pressed="false" aria-label="crown" title="crown"><span class="sp hat" style="--c:7;--r:0" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="8" aria-pressed="false" aria-label="viking helmet" title="viking helmet"><span class="sp hat" style="--c:0;--r:1" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="9" aria-pressed="false" aria-label="chef&#x27;s hat" title="chef&#x27;s hat"><span class="sp hat" style="--c:1;--r:1" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="10" aria-pressed="false" aria-label="wizard hat" title="wizard hat"><span class="sp hat" style="--c:2;--r:1" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="11" aria-pressed="false" aria-label="propeller hat" title="propeller hat"><span class="sp hat" style="--c:3;--r:1" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="12" aria-pressed="false" aria-label="traffic cone" title="traffic cone"><span class="sp hat" style="--c:4;--r:1" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="13" aria-pressed="false" aria-label="pirate hat" title="pirate hat"><span class="sp hat" style="--c:5;--r:1" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="14" aria-pressed="false" aria-label="beret" title="beret"><span class="sp hat" style="--c:6;--r:1" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="15" aria-pressed="false" aria-label="jester hat" title="jester hat"><span class="sp hat" style="--c:7;--r:1" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="16" aria-pressed="false" aria-label="miner&#x27;s helmet" title="miner&#x27;s helmet"><span class="sp hat" style="--c:0;--r:2" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="17" aria-pressed="false" aria-label="sailor hat" title="sailor hat"><span class="sp hat" style="--c:1;--r:2" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="18" aria-pressed="false" aria-label="bucket hat" title="bucket hat"><span class="sp hat" style="--c:2;--r:2" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="19" aria-pressed="false" aria-label="sombrero" title="sombrero"><span class="sp hat" style="--c:3;--r:2" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="20" aria-pressed="false" aria-label="trapper hat" title="trapper hat"><span class="sp hat" style="--c:4;--r:2" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="21" aria-pressed="false" aria-label="knight&#x27;s helmet" title="knight&#x27;s helmet"><span class="sp hat" style="--c:5;--r:2" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="22" aria-pressed="false" aria-label="straw hat" title="straw hat"><span class="sp hat" style="--c:6;--r:2" aria-hidden="true"></span></button></li>
+<li><button type="button" data-i="23" aria-pressed="false" aria-label="santa hat" title="santa hat"><span class="sp hat" style="--c:7;--r:2" aria-hidden="true"></span></button></li>
+      </ul>
+    </div>
+
+    <h3>other things he can win</h3>
+    <p>55 prizes in all. Jewelry, instruments, new kinds of song, and three voices we're sorry about.</p>
+    <ul class="prizes">
+<li><span class="sp prize" style="--c:10" aria-hidden="true"></span><b>kazoo</b><small>instrument</small></li>
+<li><span class="sp prize" style="--c:11" aria-hidden="true"></span><b>church organ</b><small>instrument</small></li>
+<li><span class="sp prize" style="--c:12" aria-hidden="true"></span><b>steel drum</b><small>instrument</small></li>
+<li><span class="sp prize" style="--c:13" aria-hidden="true"></span><b>theremin</b><small>instrument</small></li>
+<li><span class="sp prize" style="--c:14" aria-hidden="true"></span><b>polka</b><small>kind of song</small></li>
+<li><span class="sp prize" style="--c:15" aria-hidden="true"></span><b>reggae</b><small>kind of song</small></li>
+<li><span class="sp prize" style="--c:16" aria-hidden="true"></span><b>pirate</b><small>singing voice</small></li>
+<li><span class="sp prize" style="--c:17" aria-hidden="true"></span><b>hiccup</b><small>singing voice</small></li>
+<li><span class="sp prize" style="--c:18" aria-hidden="true"></span><b>three sheep</b><small>singing voice</small></li>
+<li><span class="sp prize" style="--c:19" aria-hidden="true"></span><b>golden egg</b><small>you have it all</small></li>
+    </ul>
+
+    <h3>things that turn up</h3>
+    <p>Every ten songs, something new appears in his room. He has four rooms: a garden, a studio, a sunroom, and orbit. It takes 500 songs to fill them. He isn't in a hurry.</p>
+    <ul class="gifts">
+<li title="birdhouse"><span class="sp gift" style="--c:0" role="img" aria-label="birdhouse"></span></li>
+<li title="record player"><span class="sp gift" style="--c:1" role="img" aria-label="record player"></span></li>
+<li title="hanging ivy"><span class="sp gift" style="--c:2" role="img" aria-label="hanging ivy"></span></li>
+<li title="satellite"><span class="sp gift" style="--c:3" role="img" aria-label="satellite"></span></li>
+<li title="wind chimes"><span class="sp gift" style="--c:4" role="img" aria-label="wind chimes"></span></li>
+<li title="microphone"><span class="sp gift" style="--c:5" role="img" aria-label="microphone"></span></li>
+<li title="watering can"><span class="sp gift" style="--c:6" role="img" aria-label="watering can"></span></li>
+<li title="rocket"><span class="sp gift" style="--c:7" role="img" aria-label="rocket"></span></li>
+<li title="toadstool"><span class="sp gift" style="--c:8" role="img" aria-label="toadstool"></span></li>
+<li title="kick drum"><span class="sp gift" style="--c:9" role="img" aria-label="kick drum"></span></li>
+<li title="tea kettle"><span class="sp gift" style="--c:10" role="img" aria-label="tea kettle"></span></li>
+<li title="moon rover"><span class="sp gift" style="--c:11" role="img" aria-label="moon rover"></span></li>
+<li title="pond"><span class="sp gift" style="--c:12" role="img" aria-label="pond"></span></li>
+<li title="amp"><span class="sp gift" style="--c:13" role="img" aria-label="amp"></span></li>
+<li title="lemon tree"><span class="sp gift" style="--c:14" role="img" aria-label="lemon tree"></span></li>
+<li title="lunar base"><span class="sp gift" style="--c:15" role="img" aria-label="lunar base"></span></li>
+<li title="beehive"><span class="sp gift" style="--c:16" role="img" aria-label="beehive"></span></li>
+<li title="cassette"><span class="sp gift" style="--c:17" role="img" aria-label="cassette"></span></li>
+<li title="terrarium"><span class="sp gift" style="--c:18" role="img" aria-label="terrarium"></span></li>
+<li title="comet"><span class="sp gift" style="--c:19" role="img" aria-label="comet"></span></li>
+<li title="butterfly"><span class="sp gift" style="--c:20" role="img" aria-label="butterfly"></span></li>
+<li title="headphones"><span class="sp gift" style="--c:21" role="img" aria-label="headphones"></span></li>
+<li title="sun catcher"><span class="sp gift" style="--c:22" role="img" aria-label="sun catcher"></span></li>
+<li title="ring planet"><span class="sp gift" style="--c:23" role="img" aria-label="ring planet"></span></li>
+<li title="rose trellis"><span class="sp gift" style="--c:24" role="img" aria-label="rose trellis"></span></li>
+<li title="keyboard"><span class="sp gift" style="--c:25" role="img" aria-label="keyboard"></span></li>
+<li title="tea cup"><span class="sp gift" style="--c:26" role="img" aria-label="tea cup"></span></li>
+<li title="radio dish"><span class="sp gift" style="--c:27" role="img" aria-label="radio dish"></span></li>
+<li title="firefly jar"><span class="sp gift" style="--c:28" role="img" aria-label="firefly jar"></span></li>
+<li title="metronome"><span class="sp gift" style="--c:29" role="img" aria-label="metronome"></span></li>
+<li title="cactus"><span class="sp gift" style="--c:30" role="img" aria-label="cactus"></span></li>
+<li title="space friend"><span class="sp gift" style="--c:31" role="img" aria-label="space friend"></span></li>
+<li title="rainbow"><span class="sp gift" style="--c:32" role="img" aria-label="rainbow"></span></li>
+<li title="gold record"><span class="sp gift" style="--c:33" role="img" aria-label="gold record"></span></li>
+<li title="paper crane"><span class="sp gift" style="--c:34" role="img" aria-label="paper crane"></span></li>
+<li title="binary stars"><span class="sp gift" style="--c:35" role="img" aria-label="binary stars"></span></li>
+<li title="frog"><span class="sp gift" style="--c:36" role="img" aria-label="frog"></span></li>
+<li title="disco ball"><span class="sp gift" style="--c:37" role="img" aria-label="disco ball"></span></li>
+<li title="fountain"><span class="sp gift" style="--c:38" role="img" aria-label="fountain"></span></li>
+<li title="star gate"><span class="sp gift" style="--c:39" role="img" aria-label="star gate"></span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="box dark" id="tournament" style="--bar:#8a2f4c">
+  <h2>do you have what it takes to impress a little guy?</h2>
+  <div class="in">
+    <p class="lead">the world's smallest musical showdown</p>
+    <p>Three rounds: drums, melody, voices. First to two. You raised him, so now you sit down and watch. It's like a school play, but somebody brought tomatoes.</p>
+    <div class="arena">
+      <div class="scene" id="scene" data-at="2">
+        <i class="stage" aria-hidden="true"></i>
+        <span class="sp star" id="f-guy" aria-hidden="true"></span>
+        <span class="crop rival" aria-hidden="true"><span class="sp champ" id="f-rival"></span></span>
+        <i class="crowd" aria-hidden="true"></i>
+        <div class="bubble" id="rival-says"><span aria-hidden="true">i've won this nine times. i'm tired.</span></div>
+      </div>
+      <div class="venues">
+        <div class="js" id="venues" role="group" aria-label="where">
+          <button type="button" data-at="0" aria-pressed="false"><span class="sp prize" style="--c:0" aria-hidden="true"></span>pub night</button>
+          <button type="button" data-at="1" aria-pressed="false"><span class="sp prize" style="--c:1" aria-hidden="true"></span>city showdown</button>
+          <button type="button" data-at="2" aria-pressed="true"><span class="sp prize" style="--c:2" aria-hidden="true"></span>battle of the pets</button>
+        </div>
+        <div class="js throw" role="group" aria-label="throw something">
+          <button type="button" data-throw="6"><span class="sp prize" style="--c:6" aria-hidden="true"></span>throw a rose</button>
+          <button type="button" data-throw="7"><span class="sp prize" style="--c:7" aria-hidden="true"></span>throw a tomato</button>
+        </div>
+        <p><span class="sp judges" role="img" aria-label="the three judges holding score cards"></span><br>Three judges. Don't look at the middle one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="box" id="pictures" style="--bar:#5f86b8">
+  <h2>pictures</h2>
+  <div class="in">
+    <p>Straight from version 30. Nobody posed. Click one to make it bigger.</p>
+    <ul class="shots" id="shots">
+<li><a href="img/screens/title.png"><img src="img/screens/title.png" width="240" height="240" loading="lazy" decoding="async" alt="the title screen: little guys by t. griffiths, an egg, and a blue guy looking at it"></a><p>It starts like this.</p></li>
+<li><a href="img/screens/left-an-egg.png"><img src="img/screens/left-an-egg.png" width="240" height="240" loading="lazy" decoding="async" alt="a pink little guy with leaves for hair walks away from an egg under the words he left you an egg"></a><p>He leaves. There's an egg.</p></li>
+<li><a href="img/screens/should-i-go.png"><img src="img/screens/should-i-go.png" width="240" height="240" loading="lazy" decoding="async" alt="a little guy under three trophies and the words should i go?"></a><p>He'd like to know.</p></li>
+<li><a href="img/screens/pub-talk.png"><img src="img/screens/pub-talk.png" width="240" height="240" loading="lazy" decoding="async" alt="a rival in a straw hat on a pub stage says i&#x27;ve been practicing. in the bath."></a><p>Pub night.</p></li>
+<li><a href="img/screens/tale-of-the-tape.png"><img src="img/screens/tale-of-the-tape.png" width="240" height="240" loading="lazy" decoding="async" alt="two contestants compared by rhythm, melody, harmony, power and heart"></a><p>The facts.</p></li>
+<li><a href="img/screens/judges.png"><img src="img/screens/judges.png" width="240" height="240" loading="lazy" decoding="async" alt="three small judges at a long table hold up score cards"></a><p>The judges. They're vegetables, mostly.</p></li>
+<li><a href="img/screens/he-lost.png"><img src="img/screens/he-lost.png" width="240" height="240" loading="lazy" decoding="async" alt="the words he lost above a little guy with a tomato on his head"></a><p>It happens.</p></li>
+<li><a href="img/screens/party-hat.png"><img src="img/screens/party-hat.png" width="240" height="240" loading="lazy" decoding="async" alt="a prize card that says new! party hat, babies get it too."></a><p>The next one is born wearing it.</p></li>
+<li><a href="img/screens/city-won.png"><img src="img/screens/city-won.png" width="240" height="240" loading="lazy" decoding="async" alt="confetti falls on a fox with a silver cup on a bandstand"></a><p>A cup. With handles.</p></li>
+<li><a href="img/screens/champion-talk.png"><img src="img/screens/champion-talk.png" width="240" height="240" loading="lazy" decoding="async" alt="an eggplant in a cape says i&#x27;ve won this nine times. i&#x27;m tired."></a><p>The champion. He's fine.</p></li>
+<li><a href="img/screens/he-won.png"><img src="img/screens/he-won.png" width="240" height="240" loading="lazy" decoding="async" alt="confetti and a rose for a little guy with a gold cup"></a><p>He won.</p></li>
+<li><a href="img/screens/kept-songs.png"><img src="img/screens/kept-songs.png" width="240" height="240" loading="lazy" decoding="async" alt="a green little guy in a crown under the title of his kept song, the narrow ash"></a><p>The shelf. Eight songs fit.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="box" id="status" style="--bar:#8a8494">
+  <h2>is it done?</h2>
+  <div class="tape" aria-hidden="true"></div>
+  <div class="in">
+    <p>No. But it's version 30, so somebody's been busy.</p>
+    <table class="facts">
+      <tr><th scope="row">right now</th><td>The whole thing works, from egg to goodbye. It runs on an M-VAVE FM-1, which is a small synthesizer, and in a web browser.</td></tr>
+      <tr data-no-play><th scope="row">can i play it?</th><td>Not from here yet. When you can, there'll be a big button at the top. You won't miss it.</td></tr>
+      <tr><th scope="row">when?</th><td>There's no date. He was told there'd be no dates.</td></tr>
+      <tr><th scope="row">who did this?</th><td>t. griffiths</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="box end" id="end" style="--bar:#b27a8e">
+  <h2>your little guy is waiting.</h2>
+  <div class="in">
+    <div class="nest">
+      <div class="bubble" id="nest-says"><span aria-hidden="true">. . .</span></div>
+      <button type="button" class="guy" id="egg" aria-label="tap the egg"><span class="crop big"><span class="sp cast" id="egg-pic" style="--r:0;--c:0"></span></span></button>
+    </div>
+    <div>
+      <p class="lead">he's got a lot to say. and apparently, a song to sing.</p>
+      <p class="js" id="egg-hint">Tap the egg. Go on. It's been sitting there this whole time.</p>
+      <p><a class="btn big" href="#what" data-play hidden>play little guys</a> <a class="btn" href="#top">back to the top</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<aside class="side-b" aria-label="Extras">
+  <div class="box js" style="--bar:#6f9a5c">
+    <h2>guy of the day</h2>
+    <div class="in mid"><span class="crop"><span class="sp cast" id="daily" style="--r:3"></span></span><b id="daily-name">royal blob</b><q id="daily-says">i had plans. this is better.</q></div>
+  </div>
+  <div class="box" style="--bar:#d2a83c">
+    <h2>visitors</h2>
+    <div class="in mid"><p class="count" aria-hidden="true"><i>0</i><i>0</i><i>0</i><i>1</i></p><p class="small">It's you. You're the visitor. He can't count any higher.</p></div>
+  </div>
+  <div class="box" style="--bar:#c8729a">
+    <h2>link to him</h2>
+    <div class="in mid">
+      <img src="img/badge-little-guys.png" width="176" height="62" alt="little guys button, 88 by 31">
+      <p class="small">For your website. You do have a website?</p>
+      <p class="js"><button type="button" id="copy">copy the code</button></p>
+    </div>
+  </div>
+  <p class="badges"><img src="img/badge-eggs.png" width="176" height="62" alt="real eggs inside"><img src="img/badge-loud.png" width="176" height="62" alt="play it out loud"><img src="img/badge-cookies.png" width="176" height="62" alt="cookies: all eaten"></p>
+</aside>
+
+<footer>
+  <p><b>little guys</b> by t. griffiths, 2026</p>
+  <p>This site doesn't use cookies. He got to them first.</p>
+</footer>
+</div>
+
+<dialog id="zoom" aria-label="picture"><img alt="" width="240" height="240"><p></p><form method="dialog"><button type="button" id="z-prev">before</button> <button>close</button> <button type="button" id="z-next">after</button></form></dialog>
+<p class="sr" aria-live="polite" id="live"></p>
+</body>
+</html>

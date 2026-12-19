@@ -28,6 +28,7 @@ static void unhush(void);
 #define GUY_HUSH() hush()
 #define GUY_UNHUSH() unhush()
 #include "guy_game.h"
+#include "guy_rest.h"
 _Static_assert(SONG_MAX <= SLOT_MAX && NSONG == NSLOT && NSONG == NBLOB, "a song is one slot");
 _Static_assert(BTN_PLAY == BTN_FX + PLAYPAD && BTN_REC == BTN_FX + 11, "the twelve buttons in a row");
 
@@ -37,6 +38,7 @@ static void app_audio(int32_t *out, uint32_t n)
 {
     const uint32_t t0 = fm1_ticks();
     game_audio(out, n);
+    rest_audio(out, (int32_t)n);
     if (quiet) {
         for (uint32_t i = 0; i < n; i++) {
             const int32_t g = quiet == 1u ? (int32_t)(n - 1u - i) : 0;   /* n is 256 */

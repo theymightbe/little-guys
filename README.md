@@ -11,7 +11,7 @@ Pictures, sounds and the whole story: **https://theymightbe.github.io/little-guy
 ## Put him on your FM-1
 
 1. If your FM-1 has projects or samples you want to keep, back them up first. See "Your saved things" below.
-2. Download `little-guys-1.0.fwsc` from [Releases](../../releases).
+2. Download `little-guys-1.1.fwsc` from [Releases](../../releases).
 3. Install it with a web updater for the FM-1 such as [The Firmware Hub](https://thefirmwarehub.com/), in Chrome or Edge. Don't unplug it while it says "writing".
 
 To get rid of him, install any other firmware the same way. If the FM-1 doesn't start, hold OCT- while you switch it on. It then waits for an update.
@@ -29,7 +29,7 @@ To get rid of him, install any other firmware the same way. If the FM-1 doesn't 
 | PLAY | His kept songs. SELECT or PRESETS turns through them |
 | PRESETS | His heater |
 | ALGORITHM | His food |
-| Knobs 1 to 4 | He doesn't explain those |
+| Knobs 1 to 4 | He doesn't explain those. In paddle pal, any knob but MASTER moves the paddle |
 | The 12 buttons over the keys | Drums, when he asks for a beat |
 | SAVE, at the egg | Options, progress and reset |
 | SELECT, at the egg | Which room he lives in |
@@ -43,7 +43,7 @@ You need Linux (or WSL), Python 3 with Pillow, the JieLi toolchain (`source/tool
 
 ```
 cd source
-sh build.sh --release 1.0
+sh build.sh --release 1.1
 ```
 
 The package appears in `source/build/`. The game is `source/firmware/src/dinghy.c` and the `guy_*.h` files next to it. Everything else is [Dinghy](https://github.com/zvenson/dinghy).

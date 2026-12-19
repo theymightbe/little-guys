@@ -36,7 +36,7 @@ static void draw_menu29(int32_t now)
         count29("@",n," songs",46);count29("language @",understood(n)/10," of 100",67);
         rect(18,88,204,6,0x632d);rect(18,88,understood(n)*204/1000,6,0xff4c);
         count29("@",prizes," of 55 prizes",98);count29("@",mini(next,50)," of 50 gifts",116);
-        int games=6;for(int j=0;j<8;j++)games+=n>=unlock30[j];count29("@",games," of 14 games",134);
+        int games=6;for(int j=0;j<10;j++)games+=n>=unlock30[j];count29("@",games," of 16 games",134);
         if(next>=50)text_mid("all gifts found",153);
         else{count29("at @  ",(next+1)*10,gift29[next],153);text_mid(next%5==4?"every room":roomNames[next%5],174);}
         text_mid("play to return",195);

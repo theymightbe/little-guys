@@ -1,12 +1,6 @@
 "use strict";
-/* ---- The two addresses. Leave them empty until they are real. While empty, the page shows no such button. ---- */
-const PLAY_URL = "";                                            /* a working build of the game */
-const GITHUB_URL = "https://github.com/theymightbe/little-guys";                                          /* the project's page on GitHub */
-
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], any = a => a[Math.random() * a.length | 0];
 document.documentElement.classList.add("yes");
-if (PLAY_URL) { $$("[data-play]").forEach(a => { a.href = PLAY_URL; a.hidden = false; }); $$("[data-no-play]").forEach(a => { a.hidden = true; }); $("#sing").classList.remove("big"); }
-if (GITHUB_URL) { $("[data-github]").hidden = false; $("[data-github-link]").href = GITHUB_URL; }
 
 /* ---- what he says. Every line here is from the game; "|" is where he takes a breath ---- */
 const SAY = {
@@ -57,8 +51,8 @@ function sync() { const ms = song.currentTime * 1000, m = SONG.mouth; let lo = 0
   const solo = ms > SONG.solo[0] && ms < SONG.solo[0] + 3840, k = solo ? 99 : SONG.says.reduce((a, s, i) => s[0] <= ms ? i : a, -1); if (k !== said) { said = k; if (k >= 0) say(starSays, solo ? "your turn" : SONG.says[k][1], null, true); } raf = requestAnimationFrame(sync); }
 $("#sing").onclick = () => {
   if (song && !song.paused) return stopSong();
-  if (!song) { song = new Audio("audio/song.aac"); song.onpause = ended; song.onended = ended; song.onerror = () => { ended(); $("#now").textContent = "He won't sing in this browser. It isn't personal."; }; }
-  song.muted = !noise; said = -1; song.play().then(() => { document.body.classList.add("singing"); $("#sing").textContent = "make him stop"; $("#now").textContent = `Now singing: ${SONG.title}. ${SONG.style[0].toUpperCase() + SONG.style.slice(1)}. A minute and a half, all of it.`; sync(); }).catch(ended); };
+  if (!song) { song = new Audio("audio/song.aac"); song.onpause = ended; song.onended = ended; song.onerror = () => { ended(); $("#now").textContent = "He won't sing in this browser."; }; }
+  song.muted = !noise; said = -1; song.play().then(() => { document.body.classList.add("singing"); $("#sing").textContent = "make him stop"; $("#now").textContent = `Now singing: ${SONG.title}. ${SONG.style[0].toUpperCase() + SONG.style.slice(1)}.`; sync(); }).catch(ended); };
 
 /* ---- the keychain ---- */
 const clip = $("#clip"), steps = $$("#steps button"), source = clip.parentNode.querySelector("source"); let at = 0;
@@ -88,10 +82,11 @@ const choose = (i, loud) => { mine = i; pound.forEach((b, k) => b.setAttribute("
 pound.forEach((b, i) => { b.onclick = () => choose(i, 1); }); choose(0);
 $("#paper").onsubmit = async e => { e.preventDefault(); const name = $("#pet-name").value.trim() || "kevin", c = $("#cert-pic"), q = c.getContext("2d"), art = new Image(), leaf = new Image(), ink = new Image(); ink.src = "img/logo-ink.png"; art.src = "img/cast.png"; leaf.src = "img/garden.png"; await Promise.all([art.decode(), leaf.decode(), ink.decode(), document.fonts.load('16px "Little Guys"')]);
   const write = (t, x, y, s, col) => { q.font = `${s}px "Little Guys", Verdana`; q.fillStyle = col; q.fillText(t, x, y, 330); };
-  q.imageSmoothingEnabled = false; q.fillStyle = "#daac6c"; q.fillRect(0, 0, 640, 400); q.drawImage(leaf, 0, 0, 320, 109, 0, 182, 640, 218); q.fillStyle = "#fff7ef"; q.fillRect(24, 24, 592, 290); q.fillStyle = "#212029"; for (const [x, y, w, h] of [[24, 24, 592, 4], [24, 310, 592, 4], [24, 24, 4, 290], [612, 24, 4, 290], [34, 34, 572, 2], [34, 302, 572, 2], [34, 34, 2, 270], [604, 34, 2, 270]]) q.fillRect(x, y, w, h);
-  q.drawImage(art, 4 * 88 + 14, mine * 72, 60, 72, 44, 58, 180, 216); write("certificate of adoption", 244, 84, 24, "#b02a48"); write("this is", 244, 122, 16, "#212029"); write(name.toLowerCase(), 244, 164, 40, "#212029"); write("he is a " + names[mine] + ".", 244, 202, 16, "#212029"); write("he lives with you now.", 244, 228, 16, "#212029"); write("feed him notes. no returns.", 244, 254, 16, "#212029");
+  q.setTransform(2, 0, 0, 2, 0, 0); q.imageSmoothingEnabled = false; q.fillStyle = "#daac6c"; q.fillRect(0, 0, 780, 400); for (const x of [0, 640]) q.drawImage(leaf, 0, 0, 320, 109, x, 182, 640, 218); q.fillStyle = "#fff7ef"; q.fillRect(24, 24, 732, 290); q.fillStyle = "#212029"; for (const [x, y, w, h] of [[24, 24, 732, 4], [24, 310, 732, 4], [24, 24, 4, 290], [752, 24, 4, 290], [34, 34, 712, 2], [34, 302, 712, 2], [34, 34, 2, 270], [744, 34, 2, 270]]) q.fillRect(x, y, w, h);
+  q.fillStyle = "#212029"; QR.split(" ").forEach((r, y) => { for (let x = 0; x < 33; x++) if (parseInt(r, 16) / 2 ** (32 - x) & 1) q.fillRect(592 + x * 4, 103 + y * 4, 4, 4); });
+  q.drawImage(art, 4 * 88 + 14, mine * 72, 60, 72, 44, 58, 180, 216); write("certificate of adoption", 244, 84, 24, "#b02a48"); write("this is", 244, 122, 16, "#212029"); write(name.toLowerCase(), 244, 164, 40, "#212029"); write("he is a " + names[mine] + ".", 244, 202, 16, "#212029"); write("he lives with you now.", 244, 228, 16, "#212029"); write("feed him notes.", 244, 254, 16, "#212029");
   let x = 246; LETTERS.forEach((bits, i) => { for (const top of [0, 1]) bits.forEach((v, a) => { for (let b = 0; b < 8; b++) if (v >> b & 1) { if (top) q.drawImage(ink, i * 5 + a, (mine + 1) * 8 + b, 1, 1, x + a * 3, 268 + b * 3, 3, 3); else { q.fillStyle = "#212029"; q.fillRect(x + a * 3 - 2, 266 + b * 3, 7, 9); } } }); x += (bits.length || 3) * 3 + 3; });
-  $("#cert").hidden = false; c.setAttribute("aria-label", `certificate of adoption. this is ${name}. he is a ${names[mine]}. he lives with you now. feed him notes. no returns.`); $("#cert-save").href = c.toDataURL(); $("#cert-save").download = (name.replace(/[^\w-]+/g, "-").toLowerCase() || "little-guy") + ".png"; $("#live").textContent = name + " is yours."; play("fanfare"); $("#cert").scrollIntoView({ block:"nearest" }); };
+  $("#cert").hidden = false; c.setAttribute("aria-label", `certificate of adoption. this is ${name}. he is a ${names[mine]}. he lives with you now. feed him notes. a QR code for the firmware hub.`); $("#cert-save").href = c.toDataURL(); $("#cert-save").download = (name.replace(/[^\w-]+/g, "-").toLowerCase() || "little-guy") + ".png"; $("#live").textContent = name + " is yours."; play("fanfare"); $("#cert").scrollIntoView({ block:"nearest" }); };
 
 /* ---- play him something ---- */
 const NOTES = [67, 69, 71, 72, 74, 76, 78, 79], LETTER = "asdfghjk", SKY = ["#74a898", "#926e7e", "#6892b6", "#a6907a", "#5e749e", "#daac6c", "#b27a8e", "#c8b262"], keys = $("#keys"), table = $("#table"), eater = $("#table-guy"); let got = [], quietFor = 0;
@@ -123,16 +118,16 @@ if (zoom.showModal) { shots.forEach((a, i) => { a.onclick = e => { if (e.ctrlKey
 const egg = $("#egg-pic"), nest = $("#nest-says"); let taps = 0, /* the ones whose egg is in cast.png */ inside = any([0, 1, 2, 4, 5, 7, 8, 11, 12, 13, 14, 15, 17]); egg.style.setProperty("--r", inside);
 $("#egg").onclick = () => { taps++; const b = $("#egg"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
   if (taps < 3) { play("pop", 0.8 + taps * 0.2, 0.6); say(nest, taps === 1 ? "zzz" : "hello?"); return; }
-  if (taps === 3) { play("pop"); setTimeout(() => play("baby67"), 200); face(egg, 1); b.setAttribute("aria-label", "poke " + names[inside]); say(nest, line("born")); $("#egg-hint").textContent = `It's a ${names[inside]}. Well done. He's your problem now.`; return; }
+  if (taps === 3) { play("pop"); setTimeout(() => play("baby67"), 200); face(egg, 1); b.setAttribute("aria-label", "poke " + names[inside]); say(nest, line("born")); $("#egg-hint").textContent = `It's a ${names[inside]}. Keep tapping.`; return; }
   if (taps < 6) { play("baby67", 1 + taps / 20, 0.7); say(nest, line("kid")); return; }
-  if (taps === 6) { face(egg, 2); play("fanfare"); say(nest, "i used to be an egg. simpler times."); $("#egg-hint").textContent = "He grew up. They do that. You can adopt him further up, if you two got along."; choose(inside); return; }
+  if (taps === 6) { face(egg, 2); play("fanfare"); say(nest, "i used to be an egg. simpler times."); $("#egg-hint").textContent = "He grew up. You can adopt him further up."; choose(inside); return; }
   face(egg, 4); setTimeout(() => face(egg, 2), 400); play("v-" + voices[inside % voices.length], 1, 0.7); say(nest, line("hello")); };
 
 /* ---- guy of the day: the same one for everybody, until midnight ---- */
 const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); $("#daily").style.setProperty("--r", day * 7 % names.length); $("#daily-name").textContent = names[day * 7 % names.length]; $("#daily-says").textContent = SAY.hello[day * 4 % SAY.hello.length].split("|").join(" ");
 
 /* ---- a button for your website ---- */
-$("#copy").onclick = async e => { const base = location.href.split(/[?#]/)[0].replace(/index\.html$/, ""), code = `<a href="${base}"><img src="${base}img/badge-little-guys.png" width="88" height="31" alt="little guys" style="image-rendering:pixelated"></a>`; try { await navigator.clipboard.writeText(code); e.target.textContent = "copied. thanks."; } catch (x) { prompt("copy this:", code); } setTimeout(() => { e.target.textContent = "copy the code"; }, 2500); };
+$("#copy").onclick = async e => { const base = location.href.split(/[?#]/)[0].replace(/index\.html$/, ""), code = `<a href="${base}"><img src="${base}img/badge-little-guys.png" width="88" height="31" alt="little guys" style="image-rendering:pixelated"></a>`; try { await navigator.clipboard.writeText(code); e.target.textContent = "copied"; } catch (x) { prompt("copy this:", code); } setTimeout(() => { e.target.textContent = "copy the code"; }, 2500); };
 
 /* ---- switches ---- */
 const quieten = on => { calm = on; document.documentElement.classList.toggle("calm", on); $("#t-move").textContent = "wiggling: " + (on ? "off" : "on"); $("#t-move").setAttribute("aria-pressed", !on); if (on) eyes.forEach(el => face(el, 0, 0)); };

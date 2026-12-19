@@ -20,9 +20,9 @@
 <meta property="og:image:alt" content="A round blue creature in a wool hat sings in a garden, next to the words little guys, a little guy. a lot of noise.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/little-guys.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="css/site.css">
-<script src="js/data.js" defer></script>
-<script src="js/site.js" defer></script>
+<link rel="stylesheet" href="css/site.css?v=2">
+<script src="js/data.js?v=2" defer></script>
+<script src="js/site.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">skip to the little guys</a>
@@ -32,13 +32,13 @@
   <div class="words">
     <h1><span class="sr">Little Guys</span><span class="logo" aria-hidden="true"><i style="--i:5;--k:0" data-c=""></i><i style="--i:4;--k:1" data-c=""></i><i style="--i:3;--k:2" data-c="t"></i><i style="--i:2;--k:3" data-c="t"></i><i style="--i:1;--k:4" data-c=""></i><i style="--i:0;--k:5" data-c="e"></i> <i style="--i:2;--k:7" data-c="g"></i><i style="--i:3;--k:8" data-c="u"></i><i style="--i:4;--k:9" data-c="y"></i><i style="--i:5;--k:10" data-c="s"></i></span></h1>
     <p class="tag">a little guy.<br><em>a lot of noise.</em></p>
+    <p class="go"><a class="btn big" href="https://thefirmwarehub.com/firmware/littleguys/">install me on the firmware hub</a></p>
     <p class="pitch"><b>Part virtual pet, part music maker, part beautiful nonsense.</b> You hatch an egg and play it some notes. It eats them, grows up, and sings them back at you. Then it leaves.</p>
     <p class="cta">
-      <a class="btn big" id="play" href="#what" data-play hidden>play little guys</a>
-      <button type="button" class="btn big js" id="sing">make him sing</button>
+      <button type="button" class="btn js" id="sing">make him sing</button>
       <a class="btn" href="#adopt">adopt one</a>
     </p>
-    <p class="now js" id="now">A real song from the game. He wrote it, so it isn't our fault.</p>
+    <p class="now js" id="now">A real song from the game.</p>
   </div>
   <div class="star-spot">
     <div class="bubble" id="star-says"><span aria-hidden="true">oh, it's you.</span></div>
@@ -57,8 +57,8 @@
     <li><a href="#sounds">hats and noises</a></li>
     <li><a href="#tournament">tournament</a></li>
     <li><a href="#pictures">pictures</a></li>
-    <li><a href="#status">is it done?</a></li>
-    <li data-github hidden><a data-github-link href="#status">github</a></li>
+    <li><a href="#get">get him</a></li>
+    <li><a href="https://github.com/theymightbe/little-guys">github</a></li>
   </ul>
   <p class="toggles js">
     <button type="button" id="t-sound" aria-pressed="true">sound: on</button>
@@ -86,17 +86,17 @@
           <button type="button" id="nub-c" aria-label="pause or play the picture"><span class="sp icon" style="--c:2"></span></button>
         </p>
       </div>
-      <p class="small">These are recordings of the real game. The keychain isn't real. We checked.</p>
+      <p class="small">Recordings of the real game.</p>
     </div>
     <div class="steps">
-      <p>He lives in a small synthesizer. One visit goes like this. Pick a step.</p>
+      <p>He lives in a small synthesizer, the M-VAVE FM-1. Pick a step.</p>
       <ol id="steps">
-<li><button type="button" data-clip="hatch" data-alt="an egg hatches into a small blue guy who says he heard you through the shell" aria-pressed=true>hatch him</button><p>Press one key. That's his home key now. Low keys make him sad. High keys make him cheerful. No pressure.</p></li>
-<li><button type="button" data-clip="feed" data-alt="the little guy catches cookies and grows bigger" aria-pressed=false>feed him</button><p>Play something short, then stop. He eats it. Good ones are worth up to five cookies. He'll also tell you what he thinks.</p></li>
-<li><button type="button" data-clip="game" data-alt="the little guy watches while you copy his tune on the lights" aria-pressed=false>copy him</button><p>As a teen he plays you a tune and you play it back. Sometimes it's hidden notes, or drums, or bedtime. There are fourteen games and he picks.</p></li>
-<li><button type="button" data-clip="drum" data-alt="a drum pattern fills in above the little guy while he bounces" aria-pressed=false>drum for him</button><p>Tap a tempo. Then drum. It loops, and it keeps everything you add, so think about what you're doing. Or don't.</p></li>
-<li><button type="button" data-clip="sing" data-alt="the little guy sings while cookies and music notes float out of his head" aria-pressed=false>let him sing</button><p>He writes a song out of what you fed him. He names it, he sings it, and he leaves two bars in the middle for you.</p></li>
-<li><button type="button" data-clip="battle" data-alt="the little guy sings against an eggplant in a cape while three judges wait" aria-pressed=false>send him off</button><p>If the song came out the way he dreamed, he asks to go to a tournament. You're not invited to help.</p></li>
+<li><button type="button" data-clip="hatch" data-alt="an egg hatches into a small blue guy who says he heard you through the shell" aria-pressed=true>hatch him</button><p>Press one key. That's his key for life. Low keys make him sad. High keys make him cheerful.</p></li>
+<li><button type="button" data-clip="feed" data-alt="the little guy catches cookies and grows bigger" aria-pressed=false>feed him</button><p>Play something short, then stop. He eats it and tells you what he thinks.</p></li>
+<li><button type="button" data-clip="game" data-alt="the little guy watches while you copy his tune on the lights" aria-pressed=false>copy him</button><p>As a teen he plays games. In this one you play his tune back.</p></li>
+<li><button type="button" data-clip="drum" data-alt="a drum pattern fills in above the little guy while he bounces" aria-pressed=false>drum for him</button><p>Tap a tempo, then drum. It loops and keeps everything you add.</p></li>
+<li><button type="button" data-clip="sing" data-alt="the little guy sings while cookies and music notes float out of his head" aria-pressed=false>let him sing</button><p>He sings a song made from your notes. You get two bars in the middle.</p></li>
+<li><button type="button" data-clip="battle" data-alt="the little guy sings against an eggplant in a cape while three judges wait" aria-pressed=false>send him off</button><p>If the song came out the way he dreamed, he asks to go to a tournament.</p></li>
       </ol>
     </div>
   </div>
@@ -105,7 +105,7 @@
 <section class="box" id="him" style="--bar:#78a8b8">
   <h2>he's small. he's loud. he has opinions.</h2>
   <div class="in">
-    <p>He starts as an egg and gets worse from there. How you play decides how he turns out, so whatever happens, it was you.</p>
+    <p>How you play decides how he turns out.</p>
     <ul class="growth">
 <li><span class="sp grow" style="--c:0" aria-hidden="true"></span><b>egg</b><q>zzz</q></li>
 <li><span class="sp grow" style="--c:1" aria-hidden="true"></span><b>baby</b><q>oh, it's you.</q></li>
@@ -114,10 +114,10 @@
 <li><span class="sp grow" style="--c:4" aria-hidden="true"></span><b>adult</b><q>i used to be an egg. simpler times.</q></li>
 <li><span class="sp grow" style="--c:5" aria-hidden="true"></span><b>ultimate</b><q>yes, this is my real color.</q></li>
     </ul>
-    <p>The golden one is rare. He'll mention it. There are also three secret ones, and they depend on how you play. We've already said too much.</p>
+    <p>The golden one is rare. There are also three secret ones.</p>
 
     <h3>look after him</h3>
-    <p>He gets cold. He gets hungry. He won't suffer quietly.</p>
+    <p>He gets cold and he gets hungry.</p>
     <div class="care">
       <div class="pen" id="pen">
         <div class="bubble" id="pen-says"><span aria-hidden="true">is there a draft? i feel a draft.</span></div>
@@ -134,7 +134,7 @@
     </div>
 
     <h3>he doesn't speak your language yet</h3>
-    <p>At first it's mostly noises. Every song you make together, you understand a little more. It doesn't help as much as you'd think.</p>
+    <p>Every song you make together, you understand a little more.</p>
     <div class="tongue">
       <p class="bubble flat" aria-live="polite" id="tongue">muvu been yoyanaki. hata exhausting.</p>
       <p class="js"><label for="songs">after <b id="songs-n">10</b> songs</label><input type="range" id="songs" min="0" max="4" value="1" step="1" aria-valuetext="10 songs"></p>
@@ -145,7 +145,7 @@
 <section class="box" id="adopt" style="--bar:#c8729a">
   <h2>adoption center <span class="new">new!</span></h2>
   <div class="in">
-    <p>These are real ones. The game puts each guy together from parts: 26 kinds of head, 53 kinds of hair, and some regrettable glasses. Pick one. He's already judging you. The title at the top will take his colors, the way it does in the game.</p>
+    <p>The game builds each guy from parts, including 26 heads and 53 kinds of hair. Pick one and the title at the top takes his colors.</p>
     <ul class="pound" id="pound">
 <li><button type="button" data-i="0" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:0" aria-hidden="true"></span></span>fruity potato</button></li>
 <li><button type="button" data-i="1" aria-pressed="false"><span class="crop"><span class="sp cast" style="--r:1" aria-hidden="true"></span></span>bucket burr</button></li>
@@ -175,8 +175,8 @@
         <p><button type="submit" class="btn">adopt him</button></p>
       </div>
       <div class="cert" id="cert" hidden>
-        <canvas id="cert-pic" width="640" height="400" role="img" aria-label="adoption certificate"></canvas>
-        <p><a class="btn" id="cert-save" download="little-guy.png" href="#adopt">save the certificate</a> <span class="small">It isn't legally binding. He thinks it is.</span></p>
+        <canvas id="cert-pic" width="1560" height="800" role="img" aria-label="adoption certificate"></canvas>
+        <p><a class="btn" id="cert-save" download="little-guy.png" href="#adopt">save the certificate</a> <a class="btn" href="https://thefirmwarehub.com/firmware/littleguys/">install me</a> <a class="btn" href="https://github.com/theymightbe/little-guys">github</a></p>
       </div>
     </form>
   </div>
@@ -185,34 +185,34 @@
 <section class="box" id="music" style="--bar:#6f9a5c">
   <h2>musical talent optional.</h2>
   <div class="in">
-    <p>Play something, then stop. He'll eat it. He remembers your notes, and at the end they're his song, so you can't say you weren't involved.</p>
+    <p>Play something, then stop. He eats your notes, and at the end they become his song.</p>
     <div class="table js" id="table">
       <div class="bubble" id="table-says"><span aria-hidden="true">i'm hungry. i eat notes. play.</span></div>
       <span class="sp star" id="table-guy"></span>
       <p class="cookies" id="cookies" aria-hidden="true"></p>
       <div class="keys" id="keys" role="group" aria-label="eight notes"></div>
     </div>
-    <p class="small">This one is a toy for the website, with the game's real sounds. Letters A to K work too. The real thing has 27 keys, chords, drums, and consequences.</p>
+    <p class="small">Letters A to K work too. The real thing has 27 keys, chords and drums.</p>
   </div>
 </section>
 
 <section class="box" id="games" style="--bar:#7a6cc0">
-  <h2>fourteen games. he picks. <span class="new">new!</span></h2>
+  <h2>fourteen games <span class="new">new!</span></h2>
   <div class="in">
-    <p>Once he's a teen he wants to play something. One game a visit. Six are there from the start. These eight turn up as you make more songs, because he didn't trust you yet.</p>
+    <p>He plays one with you each visit. Six are there from the start. These eight turn up as you make more songs.</p>
     <ul class="games">
-<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/finish-my-song-still.png"><img data-clip="finish-my-song" src="img/clips/finish-my-song.png" width="240" height="240" loading="lazy" decoding="async" alt="he sings a tune and waits for you to pick an ending"></picture><b>finish my song</b><p>He stops one note early. You can fix it, or you can live like that.</p><small>after 1 song</small></li>
-<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/let-us-talk-still.png"><img data-clip="let-us-talk" src="img/clips/let-us-talk.png" width="240" height="240" loading="lazy" decoding="async" alt="the words play three notes above the little guy"></picture><b>let us talk</b><p>You play three notes. He plays three back. It goes better than most conversations.</p><small>after 4 songs</small></li>
-<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/hide-and-seek-still.png"><img data-clip="hide-and-seek" src="img/clips/hide-and-seek.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy behind a meter that says warmer"></picture><b>hide and seek</b><p>He hides on a key and hums. You find him. Then he hides again.</p><small>after 9 songs</small></li>
-<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/musical-statues-still.png"><img data-clip="musical-statues" src="img/clips/musical-statues.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy dancing under the words play while i dance"></picture><b>musical statues</b><p>Play while he dances. Let go when he freezes. He's good at this. Are you?</p><small>after 16 songs</small></li>
-<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/bedtime-still.png"><img data-clip="bedtime" src="img/clips/bedtime.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy falls asleep"></picture><b>bedtime</b><p>Five slow notes and he's asleep. Rush it and he'll notice.</p><small>after 30 songs</small></li>
-<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/the-conductor-still.png"><img data-clip="the-conductor" src="img/clips/the-conductor.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy sings above three meters for power, speed and mood"></picture><b>the conductor</b><p>Power, speed and mood, on three knobs. You're in charge of him now. Briefly.</p><small>after 50 songs</small></li>
-<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/remember-me-still.png"><img data-clip="remember-me" src="img/clips/remember-me.png" width="240" height="240" loading="lazy" decoding="async" alt="a guy in a pirate hat asks you to play his notes back"></picture><b>remember me?</b><p>Somebody you raised comes back with four notes. Play them back. No pressure.</p><small>after 80 songs</small></li>
-<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/the-wrong-note-still.png"><img data-clip="the-wrong-note" src="img/clips/the-wrong-note.png" width="240" height="240" loading="lazy" decoding="async" alt="the words spot the wrong note above the little guy"></picture><b>the wrong note</b><p>He sings your own tune with a mistake in it. Find it. He'd rather not discuss it.</p><small>after 120 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/finish-my-song-still.png"><img data-clip="finish-my-song" src="img/clips/finish-my-song.png" width="240" height="240" loading="lazy" decoding="async" alt="he sings a tune and waits for you to pick an ending"></picture><b>finish my song</b><p>He stops one note early. You pick the ending.</p><small>after 1 song</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/let-us-talk-still.png"><img data-clip="let-us-talk" src="img/clips/let-us-talk.png" width="240" height="240" loading="lazy" decoding="async" alt="the words play three notes above the little guy"></picture><b>let us talk</b><p>You play three notes. He plays three back.</p><small>after 4 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/hide-and-seek-still.png"><img data-clip="hide-and-seek" src="img/clips/hide-and-seek.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy behind a meter that says warmer"></picture><b>hide and seek</b><p>He hides on a key and hums. You find him.</p><small>after 9 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/musical-statues-still.png"><img data-clip="musical-statues" src="img/clips/musical-statues.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy dancing under the words play while i dance"></picture><b>musical statues</b><p>Play while he dances. Let go when he freezes.</p><small>after 16 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/bedtime-still.png"><img data-clip="bedtime" src="img/clips/bedtime.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy falls asleep"></picture><b>bedtime</b><p>Five slow notes put him to sleep.</p><small>after 30 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/the-conductor-still.png"><img data-clip="the-conductor" src="img/clips/the-conductor.png" width="240" height="240" loading="lazy" decoding="async" alt="the little guy sings above three meters for power, speed and mood"></picture><b>the conductor</b><p>Three knobs set his power, speed and mood.</p><small>after 50 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/remember-me-still.png"><img data-clip="remember-me" src="img/clips/remember-me.png" width="240" height="240" loading="lazy" decoding="async" alt="a guy in a pirate hat asks you to play his notes back"></picture><b>remember me?</b><p>Somebody you raised comes back with four notes. Play them back.</p><small>after 80 songs</small></li>
+<li><picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/the-wrong-note-still.png"><img data-clip="the-wrong-note" src="img/clips/the-wrong-note.png" width="240" height="240" loading="lazy" decoding="async" alt="the words spot the wrong note above the little guy"></picture><b>the wrong note</b><p>He sings your tune with one mistake. Play the right note.</p><small>after 120 songs</small></li>
     </ul>
     <div class="reunion">
       <picture><source media="(prefers-reduced-motion: reduce)" srcset="img/clips/family-reunion-still.png"><img data-clip="family-reunion" src="img/clips/family-reunion.png" width="240" height="240" loading="lazy" decoding="async" alt="three former guys in a pirate hat, a sailor hat and a crown sing together"></picture>
-      <div><h3>family reunion</h3><p>Every fifty songs, three guys you raised come back and sing one together. You don't have to do anything. You just sit there, like at any family thing.</p></div>
+      <div><h3>family reunion</h3><p>Every fifty songs, three guys you raised come back and sing one together.</p></div>
     </div>
   </div>
 </section>
@@ -221,7 +221,7 @@
   <h2>there are so many ways to sound terrible.</h2>
   <div class="in">
     <h3>voices</h3>
-    <p>Thirty singing voices come with the egg. You don't choose. Here are twelve of them saying nothing.</p>
+    <p>There are thirty to start with. Here are twelve.</p>
     <p class="voices js" id="voices">
 <button type="button" data-v="robot">robot</button>
 <button type="button" data-v="opera">opera</button>
@@ -236,10 +236,10 @@
 <button type="button" data-v="grandma">grandma</button>
 <button type="button" data-v="diva">diva</button>
     </p>
-    <p>He knows 35 kinds of song. Among them: disco, ragtime, sea shanty, boogie shuffle, tango, bossa nova, baroque, bluegrass, techno, jig, vaporwave, and lullaby. He can't promise you'll sleep.</p>
+    <p>He knows 35 kinds of song, including disco, ragtime, sea shanty, tango, bossa nova, bluegrass, techno and lullaby.</p>
 
     <h3>hats</h3>
-    <p>There are 23. He wins them. From then on, some of them hatch wearing one. Nobody knows how that works in there.</p>
+    <p>There are 23 to win. After that, some guys hatch wearing one.</p>
     <div class="rack">
       <div class="mirror"><span class="sp hat" id="hat-big" style="--c:2;--r:0"></span><b id="hat-name" aria-live="polite">beanie</b></div>
       <ul id="hats">
@@ -271,7 +271,7 @@
     </div>
 
     <h3>other things he can win</h3>
-    <p>55 prizes in all. Jewelry, instruments, new kinds of song, and three voices we're sorry about.</p>
+    <p>55 prizes in all, with jewelry, instruments, songs and voices.</p>
     <ul class="prizes">
 <li><span class="sp prize" style="--c:10" aria-hidden="true"></span><b>kazoo</b><small>instrument</small></li>
 <li><span class="sp prize" style="--c:11" aria-hidden="true"></span><b>church organ</b><small>instrument</small></li>
@@ -286,7 +286,7 @@
     </ul>
 
     <h3>things that turn up</h3>
-    <p>Every ten songs, something new appears in his room. He has four rooms: a garden, a studio, a sunroom, and orbit. It takes 500 songs to fill them. He isn't in a hurry.</p>
+    <p>Every ten songs, something new appears in one of his four rooms: a garden, a studio, a sunroom and orbit.</p>
     <ul class="gifts">
 <li title="birdhouse"><span class="sp gift" style="--c:0" role="img" aria-label="birdhouse"></span></li>
 <li title="record player"><span class="sp gift" style="--c:1" role="img" aria-label="record player"></span></li>
@@ -336,7 +336,7 @@
   <h2>do you have what it takes to impress a little guy?</h2>
   <div class="in">
     <p class="lead">the world's smallest musical showdown</p>
-    <p>Three rounds: drums, melody, voices. First to two. You raised him, so now you sit down and watch. It's like a school play, but somebody brought tomatoes.</p>
+    <p>Three rounds: drums, melody, voices. First to two wins.</p>
     <div class="arena">
       <div class="scene" id="scene" data-at="2">
         <i class="stage" aria-hidden="true"></i>
@@ -355,7 +355,7 @@
           <button type="button" data-throw="6"><span class="sp prize" style="--c:6" aria-hidden="true"></span>throw a rose</button>
           <button type="button" data-throw="7"><span class="sp prize" style="--c:7" aria-hidden="true"></span>throw a tomato</button>
         </div>
-        <p><span class="sp judges" role="img" aria-label="the three judges holding score cards"></span><br>Three judges. Don't look at the middle one.</p>
+        <p><span class="sp judges" role="img" aria-label="the three judges holding score cards"></span></p>
       </div>
     </div>
   </div>
@@ -364,34 +364,32 @@
 <section class="box" id="pictures" style="--bar:#5f86b8">
   <h2>pictures</h2>
   <div class="in">
-    <p>Straight from version 30. Nobody posed. Click one to make it bigger.</p>
+    <p>Click one to make it bigger.</p>
     <ul class="shots" id="shots">
-<li><a href="img/screens/title.png"><img src="img/screens/title.png" width="240" height="240" loading="lazy" decoding="async" alt="the title screen: little guys by t. griffiths, an egg, and a blue guy looking at it"></a><p>It starts like this.</p></li>
-<li><a href="img/screens/left-an-egg.png"><img src="img/screens/left-an-egg.png" width="240" height="240" loading="lazy" decoding="async" alt="a pink little guy with leaves for hair walks away from an egg under the words he left you an egg"></a><p>He leaves. There's an egg.</p></li>
-<li><a href="img/screens/should-i-go.png"><img src="img/screens/should-i-go.png" width="240" height="240" loading="lazy" decoding="async" alt="a little guy under three trophies and the words should i go?"></a><p>He'd like to know.</p></li>
+<li><a href="img/screens/title.png"><img src="img/screens/title.png" width="240" height="240" loading="lazy" decoding="async" alt="the title screen: little guys by t. griffiths, an egg, and a blue guy looking at it"></a><p>The title.</p></li>
+<li><a href="img/screens/left-an-egg.png"><img src="img/screens/left-an-egg.png" width="240" height="240" loading="lazy" decoding="async" alt="a pink little guy with leaves for hair walks away from an egg under the words he left you an egg"></a><p>He leaves you an egg.</p></li>
+<li><a href="img/screens/should-i-go.png"><img src="img/screens/should-i-go.png" width="240" height="240" loading="lazy" decoding="async" alt="a little guy under three trophies and the words should i go?"></a><p>He wants to go.</p></li>
 <li><a href="img/screens/pub-talk.png"><img src="img/screens/pub-talk.png" width="240" height="240" loading="lazy" decoding="async" alt="a rival in a straw hat on a pub stage says i&#x27;ve been practicing. in the bath."></a><p>Pub night.</p></li>
-<li><a href="img/screens/tale-of-the-tape.png"><img src="img/screens/tale-of-the-tape.png" width="240" height="240" loading="lazy" decoding="async" alt="two contestants compared by rhythm, melody, harmony, power and heart"></a><p>The facts.</p></li>
-<li><a href="img/screens/judges.png"><img src="img/screens/judges.png" width="240" height="240" loading="lazy" decoding="async" alt="three small judges at a long table hold up score cards"></a><p>The judges. They're vegetables, mostly.</p></li>
-<li><a href="img/screens/he-lost.png"><img src="img/screens/he-lost.png" width="240" height="240" loading="lazy" decoding="async" alt="the words he lost above a little guy with a tomato on his head"></a><p>It happens.</p></li>
-<li><a href="img/screens/party-hat.png"><img src="img/screens/party-hat.png" width="240" height="240" loading="lazy" decoding="async" alt="a prize card that says new! party hat, babies get it too."></a><p>The next one is born wearing it.</p></li>
-<li><a href="img/screens/city-won.png"><img src="img/screens/city-won.png" width="240" height="240" loading="lazy" decoding="async" alt="confetti falls on a fox with a silver cup on a bandstand"></a><p>A cup. With handles.</p></li>
-<li><a href="img/screens/champion-talk.png"><img src="img/screens/champion-talk.png" width="240" height="240" loading="lazy" decoding="async" alt="an eggplant in a cape says i&#x27;ve won this nine times. i&#x27;m tired."></a><p>The champion. He's fine.</p></li>
+<li><a href="img/screens/tale-of-the-tape.png"><img src="img/screens/tale-of-the-tape.png" width="240" height="240" loading="lazy" decoding="async" alt="two contestants compared by rhythm, melody, harmony, power and heart"></a><p>The two of them compared.</p></li>
+<li><a href="img/screens/judges.png"><img src="img/screens/judges.png" width="240" height="240" loading="lazy" decoding="async" alt="three small judges at a long table hold up score cards"></a><p>The judges.</p></li>
+<li><a href="img/screens/he-lost.png"><img src="img/screens/he-lost.png" width="240" height="240" loading="lazy" decoding="async" alt="the words he lost above a little guy with a tomato on his head"></a><p>He lost.</p></li>
+<li><a href="img/screens/party-hat.png"><img src="img/screens/party-hat.png" width="240" height="240" loading="lazy" decoding="async" alt="a prize card that says new! party hat, babies get it too."></a><p>A new hat.</p></li>
+<li><a href="img/screens/city-won.png"><img src="img/screens/city-won.png" width="240" height="240" loading="lazy" decoding="async" alt="confetti falls on a fox with a silver cup on a bandstand"></a><p>The city cup.</p></li>
+<li><a href="img/screens/champion-talk.png"><img src="img/screens/champion-talk.png" width="240" height="240" loading="lazy" decoding="async" alt="an eggplant in a cape says i&#x27;ve won this nine times. i&#x27;m tired."></a><p>The champion.</p></li>
 <li><a href="img/screens/he-won.png"><img src="img/screens/he-won.png" width="240" height="240" loading="lazy" decoding="async" alt="confetti and a rose for a little guy with a gold cup"></a><p>He won.</p></li>
-<li><a href="img/screens/kept-songs.png"><img src="img/screens/kept-songs.png" width="240" height="240" loading="lazy" decoding="async" alt="a green little guy in a crown under the title of his kept song, the narrow ash"></a><p>The shelf. Eight songs fit.</p></li>
+<li><a href="img/screens/kept-songs.png"><img src="img/screens/kept-songs.png" width="240" height="240" loading="lazy" decoding="async" alt="a green little guy in a crown under the title of his kept song, the narrow ash"></a><p>His kept songs. Eight fit.</p></li>
     </ul>
   </div>
 </section>
 
-<section class="box" id="status" style="--bar:#8a8494">
-  <h2>is it done?</h2>
-  <div class="tape" aria-hidden="true"></div>
+<section class="box" id="get" style="--bar:#d27a3c">
+  <h2>get him <span class="new">out now!</span></h2>
   <div class="in">
-    <p>No. But it's version 30, so somebody's been busy.</p>
+    <p>Little Guys 1.0 is free on The Firmware Hub.</p>
+    <p><a class="btn big" href="https://thefirmwarehub.com/firmware/littleguys/">install me on the firmware hub</a> <a class="btn" href="https://github.com/theymightbe/little-guys">github</a></p>
     <table class="facts">
-      <tr><th scope="row">right now</th><td>The whole thing works, from egg to goodbye. It runs on an M-VAVE FM-1, which is a small synthesizer, and in a web browser.</td></tr>
-      <tr data-no-play><th scope="row">can i play it?</th><td>Not from here yet. When you can, there'll be a big button at the top. You won't miss it.</td></tr>
-      <tr><th scope="row">when?</th><td>There's no date. He was told there'd be no dates.</td></tr>
-      <tr><th scope="row">who did this?</th><td>t. griffiths</td></tr>
+      <tr><th scope="row">you need</th><td>An M-VAVE FM-1, and Chrome or Edge to install him.</td></tr>
+      <tr><th scope="row">first</th><td>Back up your FM-1 projects and samples. He may overwrite them.</td></tr>
     </table>
   </div>
 </section>
@@ -405,8 +403,8 @@
     </div>
     <div>
       <p class="lead">he's got a lot to say. and apparently, a song to sing.</p>
-      <p class="js" id="egg-hint">Tap the egg. Go on. It's been sitting there this whole time.</p>
-      <p><a class="btn big" href="#what" data-play hidden>play little guys</a> <a class="btn" href="#top">back to the top</a></p>
+      <p class="js" id="egg-hint">Tap the egg.</p>
+      <p><a class="btn big" href="https://thefirmwarehub.com/firmware/littleguys/">install me on the firmware hub</a> <a class="btn" href="#top">back to the top</a></p>
     </div>
   </div>
 </section>
@@ -420,13 +418,13 @@
   </div>
   <div class="box" style="--bar:#d2a83c">
     <h2>visitors</h2>
-    <div class="in mid"><p class="count" aria-hidden="true"><i>0</i><i>0</i><i>0</i><i>1</i></p><p class="small">It's you. You're the visitor. He can't count any higher.</p></div>
+    <div class="in mid"><p class="count" aria-hidden="true"><i>0</i><i>0</i><i>0</i><i>1</i></p><p class="small">It's you.</p></div>
   </div>
   <div class="box" style="--bar:#c8729a">
     <h2>link to him</h2>
     <div class="in mid">
       <img src="img/badge-little-guys.png" width="176" height="62" alt="little guys button, 88 by 31">
-      <p class="small">For your website. You do have a website?</p>
+      <p class="small">A button for your website.</p>
       <p class="js"><button type="button" id="copy">copy the code</button></p>
     </div>
   </div>
@@ -435,7 +433,7 @@
 
 <footer>
   <p><b>little guys</b> by t. griffiths, 2026</p>
-  <p>This site doesn't use cookies. He got to them first.</p>
+  <p><a href="https://thefirmwarehub.com/firmware/littleguys/">the firmware hub</a> · <a href="https://github.com/theymightbe/little-guys">github</a></p>
 </footer>
 </div>
 

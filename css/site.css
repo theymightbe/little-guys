@@ -69,7 +69,7 @@ button[aria-pressed=true]:not(.side-a button) { background:var(--yellow); }
 .logo i::after { position:relative; color:transparent; background:url(../img/logo-ink.png) calc(var(--k)*-.625em) calc(var(--g)*-1em)/6.875em 19em no-repeat; -webkit-background-clip:text; background-clip:text; }
 .tag { margin:14px 0 14px; font:40px/44px var(--game); color:var(--cream); text-shadow:-3px 0 var(--ink), 3px 0 var(--ink), 0 -3px var(--ink), 0 3px var(--ink), 3px 3px var(--ink), -3px -3px var(--ink), 3px -3px var(--ink), -3px 3px var(--ink), 0 6px var(--ink), 3px 6px var(--ink), -3px 6px var(--ink); } .tag em { font-style:normal; }
 .pitch, .now { max-width:470px; padding:10px 14px; background:rgba(255,247,239,.94); border:2px solid var(--ink); } .now { display:inline-block; font-size:13px; padding:4px 10px; }
-.go { margin:12px 0; } .go .btn.big { margin:0; font-size:32px; line-height:34px; padding:16px 20px 12px; }
+.go { margin:12px 0; } .go .btn.big { margin:0; font-size:32px; line-height:34px; padding:16px 20px 12px; } .go .play { margin:14px 0 0; font-size:24px; line-height:28px; padding:10px 16px 6px; }
 .star-spot { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:26px; }
 .star-spot .star { --z:var(--px); } .star-spot .guy { position:relative; } .star-spot .guy::before { content:""; position:absolute; left:12%; right:12%; bottom:-4px; height:12px; background:rgba(33,32,41,.35); } .star-spot .guy .star { position:relative; } .star-spot .bubble { margin-bottom:-18px; z-index:1; }
 #star .star, #f-guy, #table-guy, #pen-guy { animation:bob 1s steps(1) infinite; transform-origin:50% 100%; }

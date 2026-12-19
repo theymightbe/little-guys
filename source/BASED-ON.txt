@@ -1,0 +1,2 @@
+little guys is built on Dinghy, https://github.com/zvenson/dinghy, commit 14cda7a85d867d9fce7fdc1359b811866cad360e.
+Changed there: firmware/src/dinghy.c (now the game), tools/build.py and firmware/src/platform.c (name and identity). Added: firmware/src/guy_*.h, licenses/. Left out: Dinghy's logo, docs and release workflow.

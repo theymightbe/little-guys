@@ -1,47 +1,57 @@
-# little guys: the website
+# Little Guys
 
-The page for *Little Guys*, a game by t. griffiths. Plain HTML, CSS and JavaScript. Nothing to install, nothing to build. Every path is relative, so it works at any address.
+A little guy who lives in an M-VAVE FM-1. By t. griffiths.
 
-## Look at it on your own computer
+![the title screen](docs/card.png)
 
-In a terminal, in this folder:
+An egg asks you to pick one note. That is his key for life. You play to him, he eats it, says something about it and grows up. He plays games with you. At the end he interrupts you, announces a song made from what you played, sings it, and leaves. Then there is another egg.
 
-```
-python -m http.server 8124
-```
+Pictures, sounds and the whole story: **https://theymightbe.github.io/little-guys/**
 
-Then open http://localhost:8124. Opening `index.html` by double-click mostly works, but the sounds and the certificate need the line above.
+## Put him on your FM-1
 
-## Put it on GitHub Pages
+1. If your FM-1 has projects or samples you want to keep, back them up first. See "Your saved things" below.
+2. Download `little-guys-1.0.fwsc` from [Releases](../../releases).
+3. Install it with a web updater for the FM-1 such as [The Firmware Hub](https://thefirmwarehub.com/), in Chrome or Edge. Don't unplug it while it says "writing".
 
-The contents of this folder are the whole repository: `index.html` sits at the top, not inside a `website` folder.
+To get rid of him, install any other firmware the same way. If the FM-1 doesn't start, hold OCT- while you switch it on. It then waits for an update.
 
-1. On the new repository's page press **uploading an existing file**. Drag in everything that is inside this folder, including `.nojekyll`. Wait until every file is listed, then press **Commit changes**.
-2. Open **Settings**, then **Pages**. Under **Build and deployment** set **Source** to **Deploy from a branch**, **Branch** to `main` and the folder to `/ (root)`. Press **Save**.
-3. Wait a minute or two, then open https://theymightbe.github.io/little-guys/
+## Your saved things
 
-To change something later, upload the changed files the same way. They replace the old ones.
+- He keeps his last eight songs in the FM-1's own memory, in the place where other firmwares keep their projects. He can't read their projects or samples, and **he may overwrite them**.
+- Another firmware may overwrite his songs in the same way.
 
-## Addresses
+## What the knobs and buttons do
 
-| What | Where |
+| | |
 |---|---|
-| The site's own address, for link previews | `og:url` and `og:image` in `index.html`. Only if the site moves |
-| `GITHUB_URL` | top of `js/site.js`. The github link in the menu. Empty hides it |
-| `PLAY_URL` | top of `js/site.js`. Empty until there is a working build people may play. The big "play little guys" buttons then appear by themselves |
+| Keys | The first one hatches him. Then white keys are the notes of his key, black keys are chords, and the last black key is hold |
+| PLAY | His kept songs. SELECT or PRESETS turns through them |
+| PRESETS | His heater |
+| ALGORITHM | His food |
+| Knobs 1 to 4 | He doesn't explain those |
+| The 12 buttons over the keys | Drums, when he asks for a beat |
+| SAVE, at the egg | Options, progress and reset |
+| SELECT, at the egg | Which room he lives in |
+| MASTER | Volume |
 
-## What is where
+Notes from a MIDI keyboard work too. Some of his jokes are for grown-ups.
+
+## Build it yourself
+
+You need Linux (or WSL), Python 3 with Pillow, the JieLi toolchain (`source/tools/get_toolchain.sh`) and the JieLi AC79 SDK.
 
 ```
-index.html        the page
-404.html          the egg you get at a wrong address
-css/site.css      how it looks
-js/site.js        what it does, and everything he says
-js/data.js        where each sound begins, and when he opens his mouth in the song
-fonts/            the game's own letters as a web font
-img/              sprites, wallpaper, buttons, icons, share picture
-img/clips/        moving recordings of the game, each with a still one
-img/screens/      screenshots
-audio/            one song and the short sounds, from the game's synthesizer
-ASSETS.md         where every picture and sound came from
+cd source
+sh build.sh --release 1.0
 ```
+
+The package appears in `source/build/`. The game is `source/firmware/src/dinghy.c` and the `guy_*.h` files next to it. Everything else is [Dinghy](https://github.com/zvenson/dinghy).
+
+## Licence
+
+GPL-3.0-only, with one part under MPL-2.0. Who made what is in [CREDITS.md](CREDITS.md).
+
+## The website
+
+`index.html`, `404.html`, `css`, `js`, `img`, `fonts` and `audio` are the web page at the address above. `ASSETS.md` says where its pictures and sounds came from.

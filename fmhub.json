@@ -1,7 +1,7 @@
 {
   "displayname": "Little Guys",
   "author": "t. griffiths",
-  "what": "An egg asks you for one note, and that is his key for life. Play to him: he eats it, says something dry about it, grows up, and plays games with you. At the end he sings a whole song made from what you played, and leaves. Then there is another egg. He sings in 30 voices and 26 song styles.",
+  "what": "Part virtual pet, part music maker, part beautiful nonsense. You hatch an egg and play it some notes. It eats them, grows up, and sings them back at you. Then it leaves.",
   "kinds": ["other"],
   "image": "docs/card.png",
   "sounds": "none",

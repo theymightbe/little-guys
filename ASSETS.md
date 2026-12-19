@@ -1,6 +1,6 @@
 # Where everything came from
 
-Every picture and sound was made by running version 30 of the game and saving what it drew or played. Nothing is redrawn, traced from elsewhere or generated. Pixel art is stored without loss at its true size and enlarged in whole steps by the page.
+Every picture and sound was made by running version 30 of the game (version 31 for the paddle pal and be my floor clips) and saving what it drew or played. Nothing is redrawn, traced from elsewhere or generated. Pixel art is stored without loss at its true size and enlarged in whole steps by the page.
 
 "Usable" is yes for everything here; what was left out, and why, is at the end.
 
@@ -43,7 +43,9 @@ Animated PNG, 240 x 240, the game's real screen. The `-still` file is for people
 | img/clips/sing.png, sing-still.png | Singing the song |
 | img/clips/leave.png, leave-still.png | He leaves an egg |
 | img/clips/finish-my-song.png, finish-my-song-still.png | Game: finish my song |
+| img/clips/paddle-pal.png, paddle-pal-still.png | Game: paddle pal |
 | img/clips/let-us-talk.png, let-us-talk-still.png | Game: let us talk |
+| img/clips/be-my-floor.png, be-my-floor-still.png | Game: be my floor |
 | img/clips/hide-and-seek.png, hide-and-seek-still.png | Game: hide and seek |
 | img/clips/musical-statues.png, musical-statues-still.png | Game: musical statues |
 | img/clips/bedtime.png, bedtime-still.png | Game: bedtime |

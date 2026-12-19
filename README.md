@@ -2,7 +2,7 @@
 
 A little guy who lives in an M-VAVE FM-1. By t. griffiths.
 
-![the title screen](docs/card.png)
+<img src="docs/card.png" width="320" alt="a round blue guy in a wool hat, winking and singing">
 
 An egg asks you to pick one note. That is his key for life. You play to him, he eats it, says something about it and grows up. He plays games with you. At the end he interrupts you, announces a song made from what you played, sings it, and leaves. Then there is another egg.
 

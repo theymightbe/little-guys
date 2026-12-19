@@ -44,7 +44,13 @@ const hold = (el, m, e, ms) => { el.dataset.held = 1; face(el, m, e); setTimeout
 
 /* ---- the one at the top ---- */
 const star = $("#star .star"), starSays = $("#star-says"); let song = null, raf = 0, said = -1;
-$("#star").onclick = () => { if (song && !song.paused) return; wake().catch(() => {}); play("key" + any([55, 62, 69]), 1, 0.6); hold(star, 2, 4, 260); setTimeout(() => say(starSays, line("hello"), star), 270); };
+$("#star").onclick = () => { if (song && !song.paused) return; wake().catch(() => {}); play("key" + any([55, 62, 69]), 1, 0.6); hold(star, 2, 4, 260); const n = ++pokes; setTimeout(() => say(starSays, n === 7 ? "i found a ball." : line("hello"), star), 270); if (n === 7) ball(); };
+let pokes = 0; function ball() {                             /* the easter egg: seven pokes. The ball leads to paddle/ */
+  const a = document.createElement("a"); a.href = "paddle/"; a.setAttribute("aria-label", "play ball with him");
+  a.style.cssText = "position:absolute;left:50%;margin-left:64px;bottom:8px;width:60px;height:60px;z-index:2;display:grid;place-items:center";
+  a.innerHTML = '<i style="width:40px;height:40px;box-sizing:border-box;background:#fcf7ea;border:5px solid #212029;border-radius:12px"></i>'; $("#star").parentNode.style.position = "relative"; $("#star").after(a); play("pop");
+  if (!calm) a.firstChild.animate([{ transform:"none", easing:"ease-out" }, { transform:"translateY(-60px)", easing:"ease-in" }, { transform:"none" }], { duration:700, iterations:Infinity });
+}
 const stopSong = () => { if (song) song.pause(); };
 const ended = () => { cancelAnimationFrame(raf); face(star, 0); document.body.classList.remove("singing"); $("#sing").textContent = "make him sing"; };
 function sync() { const ms = song.currentTime * 1000, m = SONG.mouth; let lo = 0, hi = m.length; while (lo < hi) { const k = lo + hi >> 1; if (m[k] <= ms) lo = k + 1; else hi = k; } face(star, lo && ms - m[lo - 1] < 150 ? 2 : 0);

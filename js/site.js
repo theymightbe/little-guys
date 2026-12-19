@@ -20,7 +20,7 @@ const SAY = {
 const left = new Map(), line = k => { let a = left.get(k); if (!a || !a.length) left.set(k, a = [...SAY[k]].sort(() => Math.random() - 0.5)); return a.pop(); };   /* none twice until all are used */
 
 /* ---- moving or not ---- */
-const wants = matchMedia("(prefers-reduced-motion: reduce)"); let calm = wants.matches, noise = true, paused = false;
+const wants = matchMedia("(prefers-reduced-motion: reduce)"); let calm = wants.matches, noise = true;
 const face = (el, mouth, eyes) => { if (mouth !== undefined) el.style.setProperty("--c", mouth); if (eyes !== undefined) el.style.setProperty("--r", eyes); };      /* star.png: mouth shut, ajar, open, chewing; eyes open, shut, left, right, wide */
 
 /* ---- sound: the game's synthesizer, recorded ---- */
@@ -53,13 +53,6 @@ $("#sing").onclick = () => {
   if (song && !song.paused) return stopSong();
   if (!song) { song = new Audio("audio/song.aac"); song.onpause = ended; song.onended = ended; song.onerror = () => { ended(); $("#now").textContent = "He won't sing in this browser."; }; }
   song.muted = !noise; said = -1; song.play().then(() => { document.body.classList.add("singing"); $("#sing").textContent = "make him stop"; $("#now").textContent = `Now singing: ${SONG.title}. ${SONG.style[0].toUpperCase() + SONG.style.slice(1)}.`; sync(); }).catch(ended); };
-
-/* ---- the keychain ---- */
-const clip = $("#clip"), steps = $$("#steps button"), source = clip.parentNode.querySelector("source"); let at = 0;
-const rolling = $$("img[data-clip]"), frame = () => { if (source) source.remove(); clip.src = `img/clips/${steps[at].dataset.clip}${calm || paused ? "-still" : ""}.png`; clip.alt = steps[at].dataset.alt; };
-const turn = i => { at = (i + steps.length) % steps.length; paused = false; steps.forEach((b, k) => b.setAttribute("aria-pressed", k === at)); frame(); };
-steps.forEach((b, i) => { b.onclick = () => { turn(i); const r = clip.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) clip.scrollIntoView({ block:"center", behavior:calm ? "auto" : "smooth" }); }; });
-$("#nub-a").onclick = () => { turn(at - 1); play("pop", 1.2, 0.4); }; $("#nub-b").onclick = () => { turn(at + 1); play("pop", 1.4, 0.4); }; $("#nub-c").onclick = () => { paused = !paused; frame(); };
 
 /* ---- look after him. His heater and his lunch ---- */
 const pen = $("#pen"), penGuy = $("#pen-guy"); let warm = 2, food = 5, was = "cold"; const tint = ["#8fb4cc", "#8fb4cc", "#9ab8c2", "#a5bda8", "#b2c48f", "#b8c890", "#c4c487", "#d2b878", "#dca468", "#e08f5c", "#e27a52"];
@@ -131,6 +124,6 @@ $("#copy").onclick = async e => { const base = location.href.split(/[?#]/)[0].re
 
 /* ---- switches ---- */
 const quieten = on => { calm = on; document.documentElement.classList.toggle("calm", on); $("#t-move").textContent = "wiggling: " + (on ? "off" : "on"); $("#t-move").setAttribute("aria-pressed", !on); if (on) eyes.forEach(el => face(el, 0, 0)); };
-quieten(calm); const reel = () => rolling.forEach(i => { const s = i.parentNode.querySelector("source"); if (s) s.remove(); i.src = `img/clips/${i.dataset.clip}${calm ? "-still" : ""}.png`; }); $("#t-move").onclick = () => { quieten(!calm); frame(); reel(); }; wants.addEventListener("change", e => { quieten(e.matches); frame(); reel(); });
+quieten(calm); const rolling = $$("img[data-clip]"), reel = () => rolling.forEach(i => { const s = i.parentNode.querySelector("source"); if (s) s.remove(); i.src = `img/clips/${i.dataset.clip}${calm ? "-still" : ""}.png`; }); $("#t-move").onclick = () => { quieten(!calm); reel(); }; wants.addEventListener("change", e => { quieten(e.matches); reel(); });
 $("#t-sound").onclick = e => { noise = !noise; e.target.textContent = "sound: " + (noise ? "on" : "off"); e.target.setAttribute("aria-pressed", noise); if (song) song.muted = !noise; if (!noise && ac) ac.suspend(); };
 const title = document.title; document.addEventListener("visibilitychange", () => { document.title = document.hidden ? any(SAY.wait) : title; });

@@ -20,7 +20,7 @@ Every picture and sound was made by running version 30 of the game and saving wh
 | img/judges.png | The three judges, without and with cards | 162 x 36 | 81 x 36, 2 frames | no | yes | game sprite | tournament |
 | img/champion.png | The champion, an eggplant in a cape | 188 x 62 | 47 x 62, 4 frames | yes | yes | game sprite | tournament |
 | img/gifts.png | The 40 things that turn up in his rooms | 440 x 11 | 11 x 11, 40 frames | no | yes | the game's room decorations | things that turn up |
-| img/icons.png | Cookie, note, heart, drumstick | 36 x 9 | 9 x 9, 4 frames | no | yes | game icons | keychain buttons, feeding |
+| img/icons.png | Cookie, note, heart, drumstick | 36 x 9 | 9 x 9, 4 frames | no | yes | game icons | feeding |
 | img/garden.png | The garden after 120, 500 and 260 songs, side by side | 360 x 109 | 120 x 109 each | no | yes | game background, plants only | top, certificate |
 | img/logo-ink.png | The colors of the title's letters for the star and each of the 18 guys | 55 x 152 | 5 x 8 a letter, 11 letters, 19 rows | no | yes | version 30's title code, which takes them from the singer's own pixels | logo, certificate |
 | img/tile.png | Wallpaper | 80 x 80 | 80 x 80 | no | yes | put together for the site from game icons and gifts | page background |
@@ -30,7 +30,7 @@ Every picture and sound was made by running version 30 of the game and saving wh
 | img/badge-cookies.png | 88 x 31 button | 88 x 31 | 88 x 31 | no | yes | as above | left column |
 | img/favicon.png | Tab icon, his face | 64 x 64 | 64 x 64 | no | yes | crop of the star | browser tab |
 | img/icon-180.png | Phone home screen icon | 180 x 180 | 180 x 180 | no | yes | crop of the star | phones |
-| img/share.png | Picture shown when somebody shares the link | 1200 x 630 | 1200 x 630 | no | yes | put together from the garden, the star and the game's letters | link previews |
+| img/share.png | Picture shown when somebody shares the link | 1200 x 630 | 1200 x 630 | no | no | put together from the garden, the star, the FM-1 drawing and the game's letters | link previews |
 
 ## Recordings
 
@@ -40,10 +40,8 @@ Animated PNG, 240 x 240, the game's real screen. The `-still` file is for people
 |---|---|
 | img/clips/hatch.png, hatch-still.png | Egg, hatching, first words |
 | img/clips/feed.png, feed-still.png | A phrase, cookies, growing up |
-| img/clips/game.png, game-still.png | He plays, you copy |
-| img/clips/drum.png, drum-still.png | Drumming the beat |
 | img/clips/sing.png, sing-still.png | Singing the song |
-| img/clips/battle.png, battle-still.png | Against the champion, and the judges |
+| img/clips/leave.png, leave-still.png | He leaves an egg |
 | img/clips/finish-my-song.png, finish-my-song-still.png | Game: finish my song |
 | img/clips/let-us-talk.png, let-us-talk-still.png | Game: let us talk |
 | img/clips/hide-and-seek.png, hide-and-seek-still.png | Game: hide and seek |
@@ -88,7 +86,7 @@ Animated PNG, 240 x 240, the game's real screen. The `-still` file is for people
 
 ## Made for the page, not from the game
 
-The keychain, the window frames, the meters and the warning stripes are drawn by `css/site.css`. The adoption certificate is drawn in the browser from the cast, the garden and the font.
+The window frames and the meters are drawn by `css/site.css`. The M-VAVE FM-1 (`img/fm1.svg`) is our own drawing of its real layout, made by `website-tools/fm1.py`; no photo is used. Its screen shows a recording of the game. The adoption certificate is drawn in the browser from the cast, the garden and the font.
 
 ## Not used on purpose
 

@@ -452,51 +452,13 @@ static const Band BAND[NBAND] = {
 #include "guy_band28.h"
 };
 
-/* your beat, made sound: kept if it is fine, filled where it is empty, thinned where it is a mess. raw: 32 sixteenths, a bit for each drum.
- * -> 0 if there was nothing */
+/* Two bars of sixteenths, one bit per drum. */
 enum { D_K = 1, D_S = 2, D_H = 4, D_O = 8, D_C = 16, D_R = 32, D_T = 192, D_X = 256, D_U = 512, D_ALL = 1023, SNARES = D_S | D_C, HATS = D_H | D_O };
-static int t_count(const uint16_t *g, int m, int b) { int n = 0; for (int i = 0; i < 16; i++) if (g[b * 16 + i] & m) n++; return n; }
-static void t_thin(uint16_t *g, int m, int o, int most)
-{
-    for (int k = 1; k < 5; k *= 2) for (int i = 15; i > 0 && t_count(g, m, o >> 4) > most; i--)
-        if (k == 1 ? i & 1 : k == 2 ? (i & 3) == 2 : 1) g[o + i] = (uint16_t)(g[o + i] & ~m);
-}
-static void t_slide(uint16_t *g, int from, int to, int m)
-{
-    const int x = g[from] & m;
-    if (x && !(g[to] & m)) { g[from] = (uint16_t)(g[from] & ~m); g[to] = (uint16_t)(g[to] | x); }
-}
 static int tidy(const uint16_t *raw, uint16_t *g)
 {
-    static const uint16_t EACH[4] = { D_K, SNARES, HATS, D_R };
-    for (int i = 0; i < 32; i++) g[i] = raw[i];
-    if (!t_count(g, D_ALL, 0) && !t_count(g, D_ALL, 1)) return 0;
-    for (int j = 0; j < 4; j++) {                              /* one bar much emptier than the other: it gets what the other has */
-        const int m = EACH[j], a = t_count(g, m, 0), b = t_count(g, m, 1), from = a > b * 2 ? 0 : b > a * 2 ? 16 : -1;
-        if (from < 0) continue;
-        for (int i = 0; i < 16; i++) g[16 - from + i] = (uint16_t)((g[16 - from + i] & ~m) | (g[from + i] & m));
-    }
-    for (int o = 0; o < 32; o += 16) {
-        uint16_t *q = g + o;
-        const int b = o >> 4;
-        t_slide(q, 1, 0, D_K); t_slide(q, 7, 8, D_K); t_slide(q, 9, 8, D_K); q[0] |= D_K;                   /* the one is the one */
-        t_slide(q, 3, 4, SNARES); t_slide(q, 5, 4, SNARES); t_slide(q, 11, 12, SNARES); t_slide(q, 13, 12, SNARES);   /* nearly on the backbeat is on it */
-        const int clap = t_count(g, D_C, 0) + t_count(g, D_C, 1) > t_count(g, D_S, 0) + t_count(g, D_S, 1) ? D_C : D_S, n = t_count(g, SNARES, b);
-        if (!n) { q[4] = (uint16_t)(q[4] | clap); q[12] = (uint16_t)(q[12] | clap); }
-        else if (n == 1 && !(q[8] & SNARES)) { const int at = q[12] & SNARES ? 4 : 12; q[at] = (uint16_t)(q[at] | clap); }
-        t_thin(g, D_K, o, 5); t_thin(g, SNARES, o, 5); t_thin(g, D_R, o, 3); t_thin(g, D_T, o, 3); t_thin(g, D_O, o, 4);
-        if (t_count(g, D_K, b) < 2) q[q[8] & SNARES ? 10 : 8] |= D_K;
-        for (int i = 0; i < 16; i++) if (q[i] & D_O) q[i] = (uint16_t)(q[i] & ~D_H);
-        if (t_count(g, HATS | D_R, b) < 5) for (int i = 0; i < 16; i += 2) if (!(q[i] & HATS)) q[i] |= D_H;   /* something has to keep the time */
-        t_thin(g, HATS, o, 8);
-    }
-    int uh = 0, crash = 0;
-    for (int i = 0; i < 32; i++) {
-        if ((g[i] & D_U) && ++uh > 2) g[i] = (uint16_t)(g[i] & ~D_U);
-        if (g[i] & D_X) { crash = 1; g[i] = (uint16_t)(g[i] & ~D_X); }
-    }
-    if (crash) g[0] |= D_X;
-    return 1;
+    int any = 0;
+    for (int i=0; i<32; i++) any |= g[i] = raw[i] & D_ALL;
+    return any != 0;
 }
 static void band_grid(const Band *B, uint16_t *g)              /* his own beat, the same way */
 {
@@ -507,17 +469,17 @@ static void band_grid(const Band *B, uint16_t *g)              /* his own beat, 
         for (int i = 0; i < 16; i++) if (B->h[i] != '0') g[o + i] |= B->h[i] == '3' ? D_O : D_H;
     }
 }
-/* a bar of your beat in the song: what: which drums, cut: where a fill takes over */
-static void c_yours(Song *g, const uint16_t *mine, int b, int t, int what, int cut, int soft)
+/* Count before thinning the backing tracks, then add every hit at loop volume.
+ * Byte 86 tells the sequencer to repeat this two-bar part. */
+static int player_drums(Song *g, const uint16_t *mine)
 {
-    for (int i = 0; i < 16; i++) {
-        const int m = mine[(b & 1) * 16 + i] & what;
-        for (int d = 0; d < NDRUM; d++) if ((m >> d & 1) && i < (d ? cut : cut + 2)) {
-            const uint8_t *D = DRUMS[d];
-            const int32_t l = d == 2 ? (i & 3 ? i & 1 ? 12 : 20 : 28) + (int32_t)rnd(6) : i & 7 ? D[2] - 4 : D[2] + 2;
-            c_add(g, t + i, D[1], D[3], D[0], l - soft);
-        }
+    int hits = 0;
+    if (mine) for (int t=0; t<32; t++) for (int d=0; d<NDRUM; d++) if (mine[t] >> d & 1) {
+        const uint8_t *a = DRUMS[d];
+        if (g) c_add(g, t, a[1], a[3], a[0], a[2] + (t & 7 ? 0 : 5));
+        hits++;
     }
+    return hits;
 }
 
 /* np: three phrases. Does not touch g->guy and g->no */
@@ -587,7 +549,7 @@ static void compose(const Phrase *phrases, int np, uint32_t sd, const Extra *x, 
     study(hp, &C.hs); c_motif(&C.hs, &C.yours); C.yours.age = 3;
     const int lifts = x->copy >= 4, sings = x->copy == 5;      /* 4 cookies: the last chorus goes up. 5: and he harmonises */
 
-    g->form=g->duel=g->swing=0; g->beat=play; g->key=C.key;g->mode=C.mode;
+    g->loop = mine != 0; g->form=g->duel=g->swing=0; g->beat=play; g->key=C.key;g->mode=C.mode;
     const int style=pick_style(g,x,lively);
     g->style=style;
     if(style>=9){
@@ -666,6 +628,7 @@ static void compose(const Phrase *phrases, int np, uint32_t sd, const Extra *x, 
     /* outside the theme, long or leaning notes settle onto the chord. The theme stays as you played it. */
     for (int i = 0; i <= MAXCELL; i++) C.onset[i] = 0;
     g->n = 0;
+    player_drums(g, mine);
     for (int i = 0; i < C.nmel; i++) {
         MelN *m = &C.mel[i];
         if (!m->th && m->t % 4 == 0 && m->d >= 3) m->p = (int16_t)c_settle(m->p, C.cmask[m->t >> 4], 0);
@@ -745,13 +708,12 @@ static void compose(const Phrase *phrases, int np, uint32_t sd, const Extra *x, 
             }
         }
         /* drums */
-        if (mine && s == 0) { c_yours(g, mine, b, t, D_ALL, 16, 0); continue; }   /* your loop rolls on into his song */
+        if (mine) continue;
         if (s == 5) { if (!(b & 1)) { c_add(g, t, 36, 4, KICK, 50); c_add(g, t, 63, 16, SHAKE, 40); } continue; }
         const int turn = (b & 1) && more && (C.cell[cl + 1].e != e || C.cell[cl + 1].s != s) && e, roll = (C.cell[cl].f & C_ROLL) && (b & 1);
         if (groove) {
             if (!(b & 1) && e == 3 && (C.cell[cl - 1].e != 3 || t == C.lift_at)) c_add(g, t, 63, 16, SHAKE, 36);            /* a crash where a chorus begins */
-            if (mine) { if (!roll) c_yours(g, mine, b, t, e == 3 && !(b & 3) ? D_ALL : D_ALL & ~D_X, turn ? 10 : 16, e == 3 ? 4 : 0); }
-            else if (!roll) {
+            if (!roll) {
                 for (int i = 0; i < B->nk; i++) { const int k = B->k[i]; if (!(turn && k > 11)) c_add(g, t + k, 36, 4, KICK, (k ? 46 : 56) - (e == 3 ? 6 : 0)); }
                 for (int i = 0; i < B->ns; i++) { const int k = B->s[i][0], n = B->s[i][1]; if (!(turn && k > 9)) c_add(g, t + k, n, 3, SNARE, n == 70 ? 30 : lively ? 44 : 40); }
                 for (int i = 0; i < (turn ? 10 : 16); i++) {
@@ -761,8 +723,7 @@ static void compose(const Phrase *phrases, int np, uint32_t sd, const Extra *x, 
                     c_add(g, t + i, h == 3 ? HAT_OPEN : 60, h == 3 ? 2 : 1, SHAKE, l);
                 }
             }
-        } else if (mine && (e == 1 || e == 4) && s < 4) c_yours(g, mine, b, t, e == 4 ? D_K | SNARES : D_K | HATS | D_R, turn ? 10 : 16, e == 4 ? 0 : 6);
-        else if (e == 1) {
+        } else if (e == 1) {
             c_add(g, t, 36, 4, KICK, 50); if ((b & 1) && s < 4) c_add(g, t + 10, 36, 3, KICK, 38);
             for (int i = 0; i < 16; i += 4) { const int32_t l = (i % 8 ? 30 : 18) + (int32_t)rnd(6); c_add(g, t + i, 60, 1, SHAKE, l); }
         } else if (e == 4) {
@@ -791,7 +752,7 @@ static void compose(const Phrase *phrases, int np, uint32_t sd, const Extra *x, 
 
 /* ---------- a song and who sang it, as saved ---------- */
 /* V28 begins a clean shelf. 0..79 song, 80..87 profile (version, room, heir,
- * four reserved bytes), events, CRC over the whole record. */
+ * options, special form, drum loop flag, reserved byte), events, CRC over the whole record. */
 #define SONG_MAGIC 0x38555447u
 #define SONG_MAGIC_6 0x36555447u
 #define SONG_MAGIC_5 0x35555447u
@@ -818,7 +779,7 @@ static uint32_t song_pack(const Song *s, uint32_t no, uint8_t *b)
     for (int i = 0; i < 16; i++) b[52 + i] = (uint8_t)(s->ages[i * 2] | s->ages[i * 2 + 1] << 4);
     b[68] = s->style; b[69] = s->swing; b[70] = (uint8_t)s->vox; b[71] = (uint8_t)(s->vox >> 8);
     b[72] = s->inst; b[73] = s->cup; b[74] = s->wins[0]; b[75] = s->wins[1]; b[76] = s->wins[2]; b[77] = (uint8_t)(s->dream | (s->met ? 128 : 0)); b[78] = (uint8_t)(s->vox >> 16); b[79] = s->form;
-    b[80]=1; b[81]=s->room; b[82]=(uint8_t)s->heir; b[83]=(uint8_t)(s->heir>>8); put32(b+84,s->options); b[85]=s->guy.special;
+    b[80]=1; b[81]=s->room; b[82]=(uint8_t)s->heir; b[83]=(uint8_t)(s->heir>>8); put32(b+84,s->options); b[85]=s->guy.special; b[86]=s->loop;
     for (uint32_t i = 0; i < s->n; i++) put32(b + SONG_HEAD + i * 4, s->ev[i]);
     put32(b + len - 4, guy_crc32(b, len - 4));
     return len;
@@ -831,7 +792,7 @@ static int song_unpack(const uint8_t *b, Song *s)              /* 1 = a good son
     s->room=b[81]; s->heir=(uint16_t)(b[82]|b[83]<<8);
     s->options=b[84]<28&&(b[84]&12)!=12?b[84]:0;
     s->n=(uint16_t)n; s->key=b[6]; s->mode=b[7]; s->beat=(uint16_t)(b[8]|b[9]<<8); s->bars=b[10]; s->lift=b[11]; s->theme=0;
-    s->solo=0; s->style=b[68]; s->swing=b[69]; s->vox=b[70]|(uint32_t)b[71]<<8|(uint32_t)b[78]<<16;
+    s->loop=b[86]==1; s->solo=0; s->style=b[68]; s->swing=b[69]; s->vox=b[70]|(uint32_t)b[71]<<8|(uint32_t)b[78]<<16;
     s->form=b[79]; s->duel=0;
     if(s->style>=NBAND || (s->style>=9 && (!layout_of(s) || layout_of(s)->n*2!=s->bars)))return 0;
     s->inst=b[72]; s->cup=b[73]; s->dream=b[77]&127; s->met=b[77]>>7;

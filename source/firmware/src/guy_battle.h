@@ -69,7 +69,7 @@ static void duel(int r)
     const Band *K = &BAND[sung.style];
     G.loaded = -1; BT.miss = -1;
     s->n = 0; s->key = (uint8_t)key; s->mode = (uint8_t)mode; s->beat = (uint16_t)clampi(sung.beat, 420, 600); s->bars = 8; s->swing = K->sw; s->style = sung.style; s->inst = sung.inst;
-    s->form = s->solo = s->lift = s->theme = s->cup = 0; s->title[0] = 0; s->vox = 0; s->duel = (uint8_t)(r + 1); s->guy = G.guy;
+    s->loop = s->form = s->solo = s->lift = s->theme = s->cup = 0; s->title[0] = 0; s->vox = 0; s->duel = (uint8_t)(r + 1); s->guy = G.guy;
     for (int i = 0; i < 32; i++) s->ages[i] = G.guy.n | 8;
     for (int b = 0; b < 8; b++) {
         const int32_t t = b * 16;
@@ -84,7 +84,7 @@ static void duel(int r)
             else for (int o = 0; o < 5; o += 2) d_add(t, deg_pitch(key, mode, ROOT[b] + o), 15, PAD, 30);
         } else {
             d_add(t, root, 6, BASS, 46); d_add(t + 8, fifth, 5, BASS, 40);
-            for (int i = 4; i < 16; i += 8) d_add(t + i, 70, 2, SNARE, 18);
+            if (!G.my_beat || !(b & 2)) for (int i = 4; i < 16; i += 8) d_add(t + i, 70, 2, SNARE, 18);
         }
     }
     for (int c = 0; c < 4; c++) {
@@ -95,8 +95,14 @@ static void duel(int r)
             uint16_t g[32] = { 0 };
             const int mine = him && G.my_beat;
             const uint8_t *bar = BARS[rnd(N_BARS)];
-            if (mine) for (int i = 0; i < 32; i++) g[i] = G.groove[i];
-            else for (int i = 0; i < 32; i++) { g[i] = bar[i & 15]; if ((int)rnd(100) < skill >> 1) g[i] = (uint16_t)(g[i] | EXTRA[rnd(8)]); }
+            if (mine) {
+                /* Both replies use the recorded beat, even during the show-off round. */
+                s->swing = 0;
+                for (int i=0; i<32; i++) for (int d=0; d<NDRUM; d++) if (G.groove[i] >> d & 1)
+                    d_add(t0+i, DRUMS[d][1], DRUMS[d][3], DRUMS[d][0], DRUMS[d][2]+(i&7?0:5));
+                continue;
+            }
+            for (int i = 0; i < 32; i++) { g[i] = bar[i & 15]; if ((int)rnd(100) < skill >> 1) g[i] = (uint16_t)(g[i] | EXTRA[rnd(8)]); }
             if (late) { for (int i = 16; i < 32; i++) if ((int)rnd(100) < skill) g[i] = SHOW_OFF[rnd(4)]; g[0] = (uint16_t)(g[0] | D_X); }
             for (int i = 0; i < 32; i++) for (int d = 0; d < 9; d++) if (g[i] >> d & 1) d_add(t0 + i, DRUMS[d][1], DRUMS[d][3], DRUMS[d][0], mini(60, DRUMS[d][2] + (i & 3 ? 4 : 10)));
             if (late && sum < 13) BT.miss = t0 + 12;

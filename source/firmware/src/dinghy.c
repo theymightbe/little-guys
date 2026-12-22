@@ -152,7 +152,7 @@ static int put_num(char *s, int n, uint32_t v)
 }
 static void app_main(void)
 {
-    uint32_t last = 0, seed0 = 0x1D872B41u, frame_us = 0;
+    uint32_t last = 0, lights_at = 0, seed0 = 0x1D872B41u, frame_us = 0;
 #ifndef DINGHY_HOST
     for (uint32_t t0 = fm1_ms; fm1_ms - t0 < 60u;) {           /* the lowest bits of the knob and the battery never sit still */
         platform_poll();
@@ -165,6 +165,12 @@ static void app_main(void)
         platform_poll();
         panel();
         game_step((int32_t)fm1_ms);
+        /* Keep pad feedback responsive between LCD frames. */
+        if (fm1_ms - lights_at >= 10u) {
+            lights_at = fm1_ms;
+            game_lights((int32_t)lights_at);
+            show_lights();
+        }
         if (fm1_ms - last < 40u) continue;                     /* 25 pictures a second */
         last = fm1_ms;
         const uint32_t t0 = fm1_ticks();
@@ -175,8 +181,7 @@ static void app_main(void)
             n = put_num(s, str_add(s, n, sizeof s, " frame ", 0, 0), frame_us / 1000u);
             rect(0, 0, 240, 20, INK); text_mid(s, 3);
         }
-        game_lights((int32_t)last);
-        show_lights();
+        panel(); /* catch keys pressed during drawing before starting display I/O */
         show_picture();
         frame_us = (fm1_ticks() - t0) / FM1_TICKS_PER_US;
         if (!(fm1_in.buttons >> BTN_HOME & 1u)) t_audio = 0;   /* while HOME is down it keeps the worst */

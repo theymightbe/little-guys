@@ -143,9 +143,9 @@ static struct {
     struct { int32_t at; int16_t x; uint8_t down; } drops[10];
     /* his drum game, the tempo, and your beat */
     struct { uint8_t n, k[6]; uint16_t t[6]; } dr;
-    uint8_t ndgot, dgot[6], ntaps, nhits, drum_seen[NDRUM];
-    struct { uint8_t s, d; } hits[96];
-    int32_t play, taps[8], fin, last_hit, hit_at[NDRUM];       /* play: ms a beat, 0 = not set. fin: after which lap he starts, 0 = you are still at it */
+    uint8_t ndgot, dgot[6], ntaps, drum_seen[NDRUM];
+    uint16_t nhits;
+    int32_t play, taps[8], fin, hit_at[NDRUM];       /* play: ms a beat, 0 = not set. fin: after which lap he starts, 0 = you are still at it */
     uint8_t toyed;                                             /* which of the knobs at the right you have turned, a bit each */
     int32_t revox, voxed;                                      /* knob 1 while an old song plays; the voice he has now, -1 = none yet */
     uint8_t my_beat;                                           /* you drummed one: */
@@ -725,7 +725,6 @@ static void hold_key(int note, int idx, int32_t now, int p, int w, int shape)
 #define PLAYPAD 10
 static const uint8_t KEYDRUM[27] = { 0, 0, 0, 0, 0, 4, 1, 1, 4, 1, 1, 1, 2, 2, 2, 2, 2, 5, 3, 3, 5, 7, 7, 7, 6, 9, 8 };   /* F3..G5: low keys are low drums */
 static const uint8_t PADDRUM[12] = { 8, 6, 7, 5, 4, 9, 0, 1, 2, 3, 0, 1 }, DRUMPAD[NDRUM] = { 6, 7, 8, 9, 4, 3, 1, 2, 0, 5 };   /* FX SEL ENV LFO EDIT GLO / HOME SAVE ARP SEQ PLAY REC */
-static const uint8_t MOST[NDRUM] = { 10, 8, 20, 6, 8, 8, 6, 6, 1, 3 };   /* of each drum in the loop: past that the oldest goes, so it never turns to mud */
 static int drum_game(void) { return G.game == 5 && (G.st == COPY || G.st == SHOW); }
 static int drums_on(void) { return G.st == TAP || G.st == DRUM || drum_game(); }   /* the keys and the buttons over them are drums */
 static void tell(const char *s, int32_t now) { if (G.saying != s) { G.saying = s; G.say_at = now; } }
@@ -736,7 +735,7 @@ static void struck(int d)
 static void start_loop(int32_t beat, int32_t at, int32_t now)
 {
     dl.on = 0; RING_PUBLISH();
-    G.play = beat; G.nhits = 0; G.fin = 0; G.saying = ""; G.at = at; G.last_hit = -9999; uh_note = 48 + G.key;
+    G.play = beat; G.nhits = 0; G.fin = 0; G.saying = ""; G.at = at; uh_note = 48 + G.key;
     dl.tf = beat * 11025 / 1000; dl.tick = 0; dl.frac = 0; dl.lap = 0; dl.last = 0; dl.click = 1; dl.wait = (maxi(0, at - now) * 44) & ~31;
     for (int i = 0; i < 32; i++) { dl.grid[i] = 0; dl.skip[i] = 0; }
     for (int i = 0; i < NDRUM; i++) G.drum_seen[i] = dl.fired[i];
@@ -752,7 +751,7 @@ static void set_tempo(int32_t now)                             /* the mean of th
     for (int i = 0; i < k; i++) if (absi(gap[i] - mid) * 3 <= mid) { sum += gap[i]; n++; }
     int32_t beat = idiv(sum + (n >> 1), n);
     while (beat < 400) beat *= 2;
-    while (beat >= 800) beat = (beat + 1) >> 1;
+    beat = mini(beat, 2000); /* 30 BPM. Never double a slow tap. */
     int32_t at = G.taps[k] + beat;
     while (at < now + 30) at += beat;
     start_loop(beat, at, now);                                 /* in step with your taps */
@@ -768,22 +767,15 @@ static void drum_in(int d, int32_t now)
     struck(d); G.hit_at[d] = now;
     if (G.fin) return;
     const LoopAt a = loop_at();
-    const int quick = now - G.last_hit < G.play * 3 / 8;       /* on the eighths, or the sixteenths if you are quick */
-    const int32_t q = step_len(), unit = quick ? q : q * 2;
+    const int32_t q = step_len(); /* always use the nearest sixteenth */
     int32_t pos = a.tick * q + a.frac - a.wait - LATE;
-    G.last_hit = now;
     if (pos < 0) pos = a.wait > 0 || !a.lap ? 0 : pos + 32 * q;
-    const int s = (int)((pos + (unit >> 1)) / unit * (quick ? 1 : 2) & 31), ahead = (int)((s - a.tick) & 31);
+    const int s = (int)((pos + (q >> 1)) / q & 31), ahead = (int)((s - a.tick) & 31);
     if (ahead ? ahead < 3 : a.frac == 0) snd_skip(d, s);
-    int n = 0, same = 0, drop = 0;
-    for (int i = 0; i < G.nhits; i++) if (G.hits[i].s != s || G.hits[i].d != d) { same += G.hits[i].d == d; G.hits[n++] = G.hits[i]; }
-    G.hits[n].s = (uint8_t)s; G.hits[n++].d = (uint8_t)d;
-    if (same + 1 > MOST[d]) { while (G.hits[drop].d != d) drop++; for (n--; drop < n; drop++) G.hits[drop] = G.hits[drop + 1]; }
-    G.nhits = (uint8_t)n;
-    uint16_t g[32] = { 0 };
-    for (int i = 0; i < n; i++) g[G.hits[i].s] = (uint16_t)(g[G.hits[i].s] | 1u << G.hits[i].d);
-    for (int i = 0; i < 32; i++) dl.grid[i] = g[i];
-    dl.click = n < 6;
+    /* The grid is the recording. One aligned write, no eviction of older hits. */
+    const uint16_t bit = (uint16_t)(1u << d);
+    if (!(dl.grid[s] & bit)) { dl.grid[s] |= bit; G.nhits++; }
+    dl.click = G.nhits < 6;
 }
 static void copy_drum(int d, int32_t now)
 {
@@ -795,12 +787,12 @@ static void copy_drum(int d, int32_t now)
     G.good[G.ndgot++] = (uint8_t)ok;
     if (!ok) F.flinch = 256;
 }
-static void write_song(int32_t now)                            /* he tidies your beat, writes the song and says its name, and the loop goes on under it */
+static void write_song(int32_t now)                            /* he keeps your beat, writes the song and says its name, and the loop goes on under it */
 {
     evolve30();
-    uint16_t raw[32] = { 0 }, g[32];
-    for (int i = 0; i < G.nhits; i++) raw[G.hits[i].s] = (uint16_t)(raw[G.hits[i].s] | 1u << G.hits[i].d);
-    const int mine = tidy(raw, g);
+    uint16_t g[32];
+    for(int i=0;i<32;i++) g[i]=dl.grid[i];
+    const int mine = G.nhits != 0;
     const Guy *old = 0;                                        /* two songs in five, once there are two on the shelf, somebody drops by */
     if (G.nlist > 1 && rnd(5) < 2) old = &G.list_guy[rnd(G.nlist)];
     for(int j=0;j<3;j++) recent_styles[j]=j<G.nlist?G.list_style[j]:0;
@@ -993,7 +985,7 @@ static void game_button(int32_t now)                           /* PLAY */
     else if (G.st == TAP) tap_in(now);
     else if (G.st == DRUM) {                                   /* done. Right after the taps it is one more kick */
         if (G.fin) return;
-        if (G.nhits && dl.lap > 1) write_song(now); else drum_in(0, now);
+        if (G.nhits && dl.lap >= 1) write_song(now); else drum_in(0, now);
     } else if (G.st == SING) {
         snd_stop(); if (!G.replay) keep_song();
         if (G.replay) open_shelf(now);
@@ -1331,7 +1323,7 @@ static void game_lights(int32_t now)
         uint32_t pads = 0, glow = 0;
         for (int d = 0; d < NDRUM; d++) if (now - G.hit_at[d] < 110) pads |= 1u << DRUMPAD[d];
         if (st == TAP) pads = (now / 220 & 1) || (G.ntaps && now - G.taps[G.ntaps - 1] < 110) ? 1u << PLAYPAD : 0;
-        else if (st == DRUM) { glow = 0xBFF; dim = 0x7ffffffu; if (!G.fin && G.nhits && dl.lap > 1 && (now / 400 & 1)) pads |= 1u << PLAYPAD; }
+        else if (st == DRUM) { glow = 0xBFF; dim = 0x7ffffffu; if (!G.fin && G.nhits && dl.lap >= 1 && (now / 400 & 1)) pads |= 1u << PLAYPAD; }
         else if (st == COPY && el > 300) { const int shown = mini(G.dr.n, 1 + (el - 300) / 450); for (int i = 0; i < shown; i++) glow |= 1u << DRUMPAD[G.dr.k[i]]; }   /* what he struck stays as a clue */
         for (int i = 0; i < G.nheld; i++) on |= 1u << (G.held[i].note - KEY_LO);
         led_on = on; led_dim = dim & ~on; led_pads = pads; led_pad_dim = glow & ~pads;
@@ -1782,7 +1774,7 @@ static void game_draw(int32_t now)                             /* 25 times a sec
         for (int i = 0; i < 32; i++) for (int l = 0; l < 3; l++)
             rect(6 + i * 7 + (i >> 2 & 1) + (i >> 4) * 3, 8 + l * 9, 6, 7, dl.grid[i] & LANE[l] ? (i == light ? RED : CREAM) : i == light ? INK : faint);
         rect(8, 37, (14 * 32 - mini(14 * 32, a.lap * 32 + a.tick)) * 224 / (14 * 32), 3, CREAM);
-        text_mid(!G.nhits ? "drum! buttons or keys" : a.lap < 2 ? "it loops. keep adding" : "press play when done", 46);
+        text_mid(!G.nhits ? "drum! buttons or keys" : a.lap < 1 ? "it loops. keep adding" : "press play when done", 46);
     }
     if (drum_game()) {
         const int n = G.dr.n;
@@ -1823,7 +1815,13 @@ static void game_draw(int32_t now)                             /* 25 times a sec
         char s[24];
         key_name(s, sizeof s, key, mode); text_n(8, 222, s, 1000, CREAM);
         str_add(s, str_add(s, 0, sizeof s, G.shape ? SHAPE_NAME[G.shape] : "", 0, 0), sizeof s, G.hold ? " hold" : "", 0, 0);
-        if (!turned && st != SHOW && st != COPY && !drumming) text_n(232 - text_px(s), 222, s, 1000, CREAM);
+        if (drumming && !turned) {
+            int bpm = idiv(60000 + G.play / 2, G.play);
+            char label[] = "000 bpm";
+            for (int i=2; i>=0; i--) { label[i] += bpm % 10; bpm /= 10; }
+            const char *value = label + (label[0] == '0');
+            text_n(232 - text_px(value), 222, value, 1000, CREAM);
+        } else if (!turned && st != SHOW && st != COPY) text_n(232 - text_px(s), 222, s, 1000, CREAM);
     }
 }
 

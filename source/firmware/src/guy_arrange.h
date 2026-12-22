@@ -39,10 +39,10 @@ static const Layout *choose_layout(Song *g)
         if(j&&l->n==prev)break;
         prev=l->n; g->bars=prev*2;
         int d=0;
-        for(int t=0;t<prev*32;t++)d+=style_tick(g,t,g->beat*11025/1000,t-(g->bars-4)*16,l);
+        for(int t=0;t<prev*32;t++)d+=tick_frames(g,t);
         d/=frames_per_second;
         if(d>=86&&d<=128)fits[n++]=g->form;
-        if(d>=54&&d<=164&&absi(d-106)<off){best=g->form;off=absi(d-106);}
+        if(absi(d-106)<off){best=g->form;off=absi(d-106);}
     }
     g->form=n?fits[rnd(n)]:best;
     return layout_of(g);
@@ -275,9 +275,10 @@ static void put_note(int t,int note,int d,int v,int l)
     if(v==MATE)vol=(vol&~1)|(l&1);
     *event_slot(g,g->n++)=ev_make(t,note,d,v,vol);
 }
-static void thin_song(Song *g)
+static void thin_song(Song *g, const uint16_t *mine)
 {
-    for(int pass=0;pass<10&&g->n>MAXEV-102;pass++){
+    const int budget = MAXEV - 102 - player_drums(0, mine);
+    for(int pass=0;pass<10&&g->n>budget;pass++){
         int k=0,n=0;
         for(int i=0;i<g->n;i++){
             uint32_t e=*event_slot(g,i);int v=EV_VOICE(e),l=EV_VEL(e);
@@ -287,11 +288,11 @@ static void thin_song(Song *g)
         }
         g->n=n;
     }
-    /* Extremely dense input: keep the first 1698 in stable tick order. */
-    if(g->n>MAXEV-102){
+    /* Extremely dense input: keep the earliest backing events in stable tick order. */
+    if(g->n>budget){
         for(int i=0;i<1024;i++)tick_at[i]=0;
         for(int i=0;i<g->n;i++)tick_at[EV_TICK(*event_slot(g,i))]++;
-        int limit=0,left=MAXEV-102;
+        int limit=0,left=budget;
         while(left>tick_at[limit])left-=tick_at[limit++];
         int kept=0;
         for(int i=0;i<g->n;i++){
@@ -300,6 +301,7 @@ static void thin_song(Song *g)
         }
         g->n=kept;
     }
+    player_drums(g, mine);
     song_sort(g);
 }
 static void melody28(const Extra *x,int th)
@@ -359,7 +361,7 @@ static void drum28(int d,int t,int vol){put_note(t,DRUMS[d][1],DRUMS[d][3],DRUMS
 static void play_texture(int i,const uint16_t *mine)
 {
     const Style *y=score28.y;const Layout *l=score28.l;
-    int ix=l->x[i],t0=i*32,last=i==l->n-1,my=mine?y->tex[ix].my&~D_X:0;
+    int ix=l->x[i],t0=i*32,last=i==l->n-1;
     const Texture *x=y->tex+ix;
     const Pattern *lick=last?y->tag[C.mode]:l->k[i]=='k'?y->lick[C.mode]:0;
     for(int a=0;a<3;a++){
@@ -385,21 +387,13 @@ static void play_texture(int i,const uint16_t *mine)
             if(last&&y->tagb)put_note(t,c_up(41,pc)+(e[1]+120)%12,e[2],BASS,e[3]+14);
         }
     }
-    int turn=!last&&l->x[i+1]!=ix&&y->fill&&(x->nd||my)?26:99;
+    if (mine) return; /* the player supplies the whole drum part */
+    int turn=!last&&l->x[i+1]!=ix&&y->fill&&x->nd?26:99;
     for(int j=0;j<x->nd;j++){
         const Stroke *s=x->dr+j;
-        if(my&&!s->keep)continue;
         for(int t=0;t<32&&t<turn;t++){
             int h=s->p[t%s->len]-48;
             if(h>0&&h<10)drum28(s->d,t0+t,4+h*6+(s->d==2?(int)rnd(4):0));
-        }
-    }
-    if(my)for(int t=0;t<32;t++){
-        int m=mine[t]&my,at=y->feel==2?(t&24)+y->tm[t&7]:t;
-        if(!m||at>=turn)continue;
-        for(int d=0;d<10;d++)if(m>>d&1){
-            int to=x->raw?d:y->remap[d];
-            if(to>=0)drum28(to,t0+at,(d==2?(t&3?t&1?12:20:28)+(int)rnd(6):DRUMS[to][2]+(t&7?-4:2))+x->mv);
         }
     }
     if(turn<99){
@@ -418,7 +412,7 @@ static void arrange(Song *g,const Extra *x,int th,int other,int bs)
     FACT.style=g->style;const Style *y=styles+g->style-9;
     const Layout *l=choose_layout(g);
     g->bars=2*l->n;g->solo=l->solo;g->lift=x->copy>=4&&!y->nolift?l->mark:0;
-    g->theme=th;g->swing=y->feel==1?85:y->sw;g->cup=0;g->n=0;
+    g->theme=th;g->swing=g->loop?0:y->feel==1?85:y->sw;g->cup=0;g->n=0;
     C.lift_at=g->lift*32;C.bars=g->bars;
     FACT.th=th;FACT.score=bs;FACT.copy=x->copy;FACT.game=x->game;FACT.beat=!!x->groove;FACT.lift=g->lift;FACT.lot=0;
     for(int i=0;i<32;i++)g->ages[i]=x->own;
@@ -435,5 +429,5 @@ static void arrange(Song *g,const Extra *x,int th,int other,int bs)
         put_note(t,c_pit(fin+q[1]),d,LEAD,46);
         put_note(t,c_pit(fin+(y->pic&&C.mode&&q[2]==2?4:q[2])),d,MATE,34);
     }
-    thin_song(g);
+    thin_song(g,x->groove);
 }

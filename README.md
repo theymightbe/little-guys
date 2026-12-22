@@ -11,7 +11,7 @@ Pictures, sounds and the whole story: **https://theymightbe.github.io/little-guy
 ## Put him on your FM-1
 
 1. If your FM-1 has projects or samples you want to keep, back them up first. See "Your saved things" below.
-2. Download `little-guys-1.1.1.fwsc` from [Releases](../../releases).
+2. Download `little-guys-1.1.2.fwsc` from [Releases](../../releases).
 3. Install it with a web updater for the FM-1 such as [The Firmware Hub](https://thefirmwarehub.com/), in Chrome or Edge. Don't unplug it while it says "writing".
 
 To get rid of him, install any other firmware the same way. If the FM-1 doesn't start, hold OCT- while you switch it on. It then waits for an update.
@@ -37,9 +37,13 @@ To get rid of him, install any other firmware the same way. If the FM-1 doesn't 
 
 Notes from a MIDI keyboard work too. Some of his jokes are for grown-ups.
 
-When he asks for a tempo, tap PLAY four to eight times, from 30 to 150 BPM. The screen shows the tempo while you drum. Use the buttons or keys to build a two-bar loop. After the first lap, PLAY finishes it. Keep using HOME for kick drums. Leave the loop empty if you want him to make a beat.
+When he asks for a tempo, tap PLAY four to eight times, from 30 to 150 BPM. The screen shows the tempo while you drum. Use the buttons or keys to build a two-bar loop. After the first lap, PLAY finishes it. Keep using HOME for kick drums. Leave the loop empty if you want him to make a beat. He decides when your two bars play in the song, but never changes them unless you say so.
 
-Version 1.1.1 plays your old songs. Use 1.1.1 or later to hear the drums repeat on new recordings.
+If your drums are a mess he offers to fix them, and he may do the same with a tune you played. PLAY is yes, REC is no.
+
+While he sings, play three or four notes and stop, and he answers. In your solo the bright keys fit the chord.
+
+Version 1.1.2 plays your old songs. If you go back to 1.1.1, new songs with your drums lose them after two bars, and some slow songs won't show up.
 
 ## Build it yourself
 
@@ -47,7 +51,7 @@ You need Linux (or WSL), Python 3 with Pillow, the JieLi toolchain (`source/tool
 
 ```
 cd source
-sh build.sh --release 1.1.1
+sh build.sh --release 1.1.2
 ```
 
 The package appears in `source/build/`. The game is `source/firmware/src/dinghy.c` and the `guy_*.h` files next to it. Everything else is [Dinghy](https://github.com/zvenson/dinghy).

@@ -208,7 +208,7 @@ static struct {                                                /* his desk: too 
 } C;
 /* where everything is in the song he has just made, for what he says about it. turned: how he changed your first phrases, 0 upside down, 1 bent, 2 backwards, 3 in a
  * borrowed rhythm */
-static struct { int8_t way[32],last_way; int th, lot, score, copy, game, beat, style, trade, lift, two, turned[2], nturned; } FACT;
+static struct { int8_t way[32],last_way; int th, lot, score, copy, game, beat, style, trade, lift, two, turned[2], nturned; char kinds[32]; } FACT;      /* kinds: which part of your beat each cell has, see beat_plan */
 static uint32_t spare[MAXEV + 24] GUY_POOL;                    /* for sorting a song, and to pack it in */
 static uint16_t tick_at[1026] GUY_POOL;
 
@@ -460,6 +460,63 @@ static int tidy(const uint16_t *raw, uint16_t *g)
     for (int i=0; i<32; i++) any |= g[i] = raw[i] & D_ALL;
     return any != 0;
 }
+/* is it a mess? Only when it is plain: hardly any kick or snare on a beat, or nearly everything at once. An odd beat is not a mess */
+static int bit_count(uint32_t x) { int n = 0; for (; x; x &= x - 1u) n++; return n; }
+static int messy(const uint16_t *g)
+{
+    int ks = 0, on = 0, thick = 0, hits = 0;
+    uint32_t beats = 0;
+    for (int i = 0; i < 32; i++) {
+        const int n = bit_count(g[i] & D_ALL), k = !!(g[i] & D_K) + !!(g[i] & SNARES);
+        hits += n; thick += n > 3; ks += k;
+        if (k && !(i & 3)) { on += k; beats |= 1u << (i >> 2); }
+    }
+    return (ks >= 5 && on * 10 < ks * 3 && bit_count(beats) < 4) || thick >= 8 || hits >= 80;
+}
+static int t_count(const uint16_t *g, int m, int b) { int n = 0; for (int i = 0; i < 16; i++) if (g[b * 16 + i] & m) n++; return n; }
+static void t_thin(uint16_t *g, int m, int o, int most)
+{
+    for (int k = 1; k < 5; k *= 2) for (int i = 15; i > 0 && t_count(g, m, o >> 4) > most; i--)
+        if (k == 1 ? i & 1 : k == 2 ? (i & 3) == 2 : 1) g[o + i] = (uint16_t)(g[o + i] & ~m);
+}
+static void t_slide(uint16_t *g, int from, int to, int m)
+{
+    const int x = g[from] & m;
+    if (x && !(g[to] & m)) { g[from] = (uint16_t)(g[from] & ~m); g[to] = (uint16_t)(g[to] | x); }
+}
+/* only if you said yes: kept where it is fine, filled where it is empty, thinned where it is a mess. 0: there was nothing */
+static int fix_beat(const uint16_t *raw, uint16_t *g)
+{
+    static const uint16_t EACH[4] = { D_K, SNARES, HATS, D_R };
+    for (int i = 0; i < 32; i++) g[i] = raw[i];
+    if (!t_count(g, D_ALL, 0) && !t_count(g, D_ALL, 1)) return 0;
+    for (int j = 0; j < 4; j++) {                              /* one bar much emptier than the other: it gets what the other has */
+        const int m = EACH[j], a = t_count(g, m, 0), b = t_count(g, m, 1), from = a > b * 2 ? 0 : b > a * 2 ? 16 : -1;
+        if (from < 0) continue;
+        for (int i = 0; i < 16; i++) g[16 - from + i] = (uint16_t)((g[16 - from + i] & ~m) | (g[from + i] & m));
+    }
+    for (int o = 0; o < 32; o += 16) {
+        uint16_t *q = g + o;
+        const int b = o >> 4;
+        t_slide(q, 1, 0, D_K); t_slide(q, 7, 8, D_K); t_slide(q, 9, 8, D_K); q[0] |= D_K;                   /* the one is the one */
+        t_slide(q, 3, 4, SNARES); t_slide(q, 5, 4, SNARES); t_slide(q, 11, 12, SNARES); t_slide(q, 13, 12, SNARES);   /* nearly on the backbeat is on it */
+        const int clap = t_count(g, D_C, 0) + t_count(g, D_C, 1) > t_count(g, D_S, 0) + t_count(g, D_S, 1) ? D_C : D_S, n = t_count(g, SNARES, b);
+        if (!n) { q[4] = (uint16_t)(q[4] | clap); q[12] = (uint16_t)(q[12] | clap); }
+        else if (n == 1 && !(q[8] & SNARES)) { const int at = q[12] & SNARES ? 4 : 12; q[at] = (uint16_t)(q[at] | clap); }
+        t_thin(g, D_K, o, 5); t_thin(g, SNARES, o, 5); t_thin(g, D_R, o, 3); t_thin(g, D_T, o, 3); t_thin(g, D_O, o, 4);
+        if (t_count(g, D_K, b) < 2) q[q[8] & SNARES ? 10 : 8] |= D_K;
+        for (int i = 0; i < 16; i++) if (q[i] & D_O) q[i] = (uint16_t)(q[i] & ~D_H);
+        if (t_count(g, HATS | D_R, b) < 5) for (int i = 0; i < 16; i += 2) if (!(q[i] & HATS)) q[i] |= D_H;   /* something has to keep the time */
+        t_thin(g, HATS, o, 8);
+    }
+    int uh = 0, crash = 0;
+    for (int i = 0; i < 32; i++) {
+        if ((g[i] & D_U) && ++uh > 2) g[i] = (uint16_t)(g[i] & ~D_U);
+        if (g[i] & D_X) { crash = 1; g[i] = (uint16_t)(g[i] & ~D_X); }
+    }
+    if (crash) g[0] |= D_X;
+    return 1;
+}
 static void band_grid(const Band *B, uint16_t *g)              /* his own beat, the same way */
 {
     for (int i = 0; i < 32; i++) g[i] = 0;
@@ -480,6 +537,40 @@ static int player_drums(Song *g, const uint16_t *mine)
         hits++;
     }
     return hits;
+}
+
+/* he never changes your two bars, he only decides when they play. kinds: what each two-bar cell is
+ *   F all of it | M all but the crash, softer | C kick and snares | L kick and hats, softer | N nothing | Z the last cell: only what falls on the first beat
+ * -> marks, a fill of half a bar before a chorus, a crash where it begins; and how many. Without g it only counts. A cell that should have drums always has some of yours */
+static int beat_plan(Song *g, const uint16_t *mine, const char *kinds, int n)
+{
+    int m0 = 1023, s0 = 0, all = 0, made = 0;
+    if (!mine) return 0;
+    for (int i = 0; i < 32; i++) all |= mine[i];
+#define PUT_MARK(t, m, soft) do { const uint32_t mm = (uint32_t)(m), ss = (uint32_t)(soft); \
+        if ((int)mm != m0 || (mm && (int)ss != s0)) { made++; m0 = (int)mm; s0 = (int)ss; \
+            if (g && g->n < MAXEV) g->ev[g->n++] = (uint32_t)(t) << 22 | (mm & 127u) << 15 | (mm >> 7 | ss << 3) << 9 | (uint32_t)SHAKE << 6; } } while (0)
+    for (int i = 0; i < n; i++) {
+        const int k = kinds[i], t0 = i * 32;
+        int m = k == 'M' ? D_ALL & ~D_X : k == 'C' ? D_K | SNARES : k == 'L' ? D_K | HATS | D_R : k == 'N' ? 0 : D_ALL;
+        const int soft = k == 'M' ? 2 : k == 'L' ? 3 : 0;
+        if (m && !(all & m)) m = D_ALL;
+        if (i) PUT_MARK(t0, m, soft);
+        if (i && k == 'F' && kinds[i - 1] != 'F' && !(mine[0] & D_X)) { if (g) c_add(g, t0, 63, 16, SHAKE, 36); made++; }
+        if (k == 'Z') PUT_MARK(t0 + 1, 0, 0);
+        else if (i && k != 'F' && i + 1 < n && kinds[i + 1] == 'F') {
+            static const uint8_t ROUND[3] = { 1, 6, 7 };
+            const uint8_t *f = FILLS[rnd(N_FILLS)];
+            PUT_MARK(t0 + 26, 0, 0);
+            for (int q = 2; q < 8; q++) for (int j = 0; j < 3; j++) if (f[q] >> ROUND[j] & 1) {
+                const uint8_t *d = DRUMS[ROUND[j]];
+                if (g) c_add(g, t0 + 24 + q, d[1], d[3], d[0], 32 + q * 2);
+                made++;
+            }
+        }
+    }
+#undef PUT_MARK
+    return made;
 }
 
 /* np: three phrases. Does not touch g->guy and g->no */
@@ -549,7 +640,7 @@ static void compose(const Phrase *phrases, int np, uint32_t sd, const Extra *x, 
     study(hp, &C.hs); c_motif(&C.hs, &C.yours); C.yours.age = 3;
     const int lifts = x->copy >= 4, sings = x->copy == 5;      /* 4 cookies: the last chorus goes up. 5: and he harmonises */
 
-    g->loop = mine != 0; g->form=g->duel=g->swing=0; g->beat=play; g->key=C.key;g->mode=C.mode;
+    g->loop = mine ? 2 : 0; g->form=g->duel=g->swing=0; g->cut.n=0; g->beat=play; g->key=C.key;g->mode=C.mode;
     const int style=pick_style(g,x,lively);
     g->style=style;
     if(style>=9){
@@ -585,8 +676,34 @@ static void compose(const Phrase *phrases, int np, uint32_t sd, const Extra *x, 
     c_cell(g, theme, 3, 3, C_THEME | C_YOU); c_notes(&C.mot[other], 1);
     c_cell(g, &C.turned, 3, 3, C_BOTH);
     c_cell(g, c_slow(theme), 4, 1, C_THEME); c_cell(g, 0, 5, 0, 0);
+    const int solo0 = g->solo, lift0 = C.lift_at >> 5;         /* what he says is chosen in the whole form, and moved along later */
+    if (!lot) {                                                /* too long: parts go, until it lasts under three minutes */
+        static const volatile int32_t frames_per_second = 44100;      /* see choose_layout */
+        const int32_t f = play * 11025 / 1000;
+        int cut = 0;
+        for (; cut < 11; cut++) {
+            int32_t fr = f * (21 - cut) * 32;
+            for (int t = 1; t < 64; t++) fr += (f * t) >> 8;
+            if (fr / frames_per_second + play * 2 / 1000 <= LONGEST) break;
+        }
+        if (cut) {
+            uint8_t left[21];
+            const int n = plain_cells(cut, left);
+            int k = 0;
+            for (int i = 0; i < C.nmel; i++) {
+                const int c = cell_at(left, n, C.mel[i].t >> 5);
+                if (c >= 0) { C.mel[k] = C.mel[i]; C.mel[k].t = (int16_t)(c * 32 + (C.mel[i].t & 31)); k++; }
+            }
+            C.nmel = k;
+            for (int i = 0; i < n; i++) { C.cell[i] = C.cell[left[i]]; g->ages[i] = g->ages[left[i]]; }
+            for (int i = n; i < 32; i++) g->ages[i] = (uint8_t)x->own;
+            g->solo = (uint8_t)cell_at(left, n, solo0);
+            if (lifts) { int i = 0; while (left[i] < lift0) i++; C.lift_at = i * 32; }
+            C.ncell = (uint8_t)n; g->form = (uint8_t)(cut * 16);
+        }
+    }
     const int bars = C.bars = C.ncell * 2;
-    FACT.th = th; FACT.lot = lot; FACT.score = bs; FACT.copy = x->copy; FACT.game = x->game; FACT.beat = mine != 0; FACT.trade = g->solo - 2; FACT.lift = C.lift_at >> 5; FACT.two = g->solo + (lot ? 4 : 3);
+    FACT.th = th; FACT.lot = lot; FACT.score = bs; FACT.copy = x->copy; FACT.game = x->game; FACT.beat = mine != 0; FACT.trade = solo0 - 2; FACT.lift = lift0; FACT.two = solo0 + (lot ? 4 : 3);
 
     /* chords: for every bar the one that suits the tune, and follows well from the bar before */
     static const uint8_t CH[2][6] = { { 0, 1, 2, 3, 4, 5 }, { 0, 2, 3, 4, 5, 6 } };
@@ -629,6 +746,11 @@ static void compose(const Phrase *phrases, int np, uint32_t sd, const Extra *x, 
     for (int i = 0; i <= MAXCELL; i++) C.onset[i] = 0;
     g->n = 0;
     player_drums(g, mine);
+    for (int i = 0; i < C.ncell; i++) {
+        const int e = C.cell[i].e;
+        FACT.kinds[i] = !i ? 'F' : i == C.ncell - 1 ? 'Z' : e == 3 ? 'F' : e == 4 ? 'C' : e == 0 ? 'N' : e == 1 || (C.cell[i].f & C_SOLO) ? 'L' : 'M';
+    }
+    beat_plan(g, mine, FACT.kinds, C.ncell);
     for (int i = 0; i < C.nmel; i++) {
         MelN *m = &C.mel[i];
         if (!m->th && m->t % 4 == 0 && m->d >= 3) m->p = (int16_t)c_settle(m->p, C.cmask[m->t >> 4], 0);
@@ -747,7 +869,7 @@ static void compose(const Phrase *phrases, int np, uint32_t sd, const Extra *x, 
     song_sort(g);
     finish_song(g,x,med);
     g->key = (uint8_t)C.key; g->mode = (uint8_t)C.mode; g->beat = (uint16_t)play; g->bars = (uint8_t)bars;
-    g->lift = (uint8_t)(C.lift_at >> 5); g->theme = (uint8_t)th; g->style = (uint8_t)style; g->swing = mine ? 0 : B->sw; g->duel = 0; g->cup = 0;
+    g->lift = (uint8_t)(C.lift_at >> 5); g->theme = (uint8_t)th; g->style = (uint8_t)style; g->swing = B->sw; g->duel = 0; g->cup = 0;
 }
 
 /* ---------- a song and who sang it, as saved ---------- */
@@ -792,8 +914,8 @@ static int song_unpack(const uint8_t *b, Song *s)              /* 1 = a good son
     s->room=b[81]; s->heir=(uint16_t)(b[82]|b[83]<<8);
     s->options=b[84]<28&&(b[84]&12)!=12?b[84]:0;
     s->n=(uint16_t)n; s->key=b[6]; s->mode=b[7]; s->beat=(uint16_t)(b[8]|b[9]<<8); s->bars=b[10]; s->lift=b[11]; s->theme=0;
-    s->loop=b[86]==1; s->solo=0; s->style=b[68]; s->swing=b[69]; s->vox=b[70]|(uint32_t)b[71]<<8|(uint32_t)b[78]<<16;
-    s->form=b[79]; s->duel=0;
+    s->loop=b[86]<3?b[86]:0;                                   /* 1: a 1.1.1 song, your beat straight through. 2: arranged */ s->solo=0; s->style=b[68]; s->swing=b[69]; s->vox=b[70]|(uint32_t)b[71]<<8|(uint32_t)b[78]<<16;
+    s->duel=0; set_form(s,b[79]);
     if(s->style>=NBAND || (s->style>=9 && (!layout_of(s) || layout_of(s)->n*2!=s->bars)))return 0;
     s->inst=b[72]; s->cup=b[73]; s->dream=b[77]&127; s->met=b[77]>>7;
     for(int i=0;i<3;i++)s->wins[i]=b[74+i];

@@ -28,6 +28,7 @@ static void style_remarks(const Song *s,const Layout *l)
         uint32_t e=s->ev[j];int v=EV_VOICE(e);
         if(v==KICK||v==SNARE||v==SHAKE)beats[EV_TICK(e)>>5]=1;
     }
+    if(FACT.beat)for(int j=0;j<n;j++)beats[j]=FACT.kinds[j]!='N';
     Choices a=eligible(l,"12AB",1,m);
     int i=one_cell(&a);
     if(i>=0)o[i]=TRUE_OF(YOURS,yours_when,&C.st[l->k[i]=='2'||l->k[i]=='B']);
@@ -47,7 +48,7 @@ static void style_remarks(const Song *s,const Layout *l)
         i=one_cell(opts+kind);
         if(kind==0)o[i]=PICK_IN(ANSWER,FACT.way[i]);
         else if(kind==1)o[i]=FACT.game==5?PLAYED[1]:FACT.game?PICK(PLAYED):PICK_IN(ECHOED,FACT.copy==5?2:FACT.copy>2?1:0);
-        else o[i]=FACT.beat&&y->tex[l->x[i]].my&&beats[i]?PICK(YOURBEAT):BANDS[s->style];
+        else o[i]=FACT.beat&&beats[i]?PICK(YOURBEAT):BANDS[s->style];
     }
     if(!guest){
         opts[0].n=0;

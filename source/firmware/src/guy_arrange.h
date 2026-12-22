@@ -19,32 +19,38 @@ static int pick_style(Song *g,const Extra *x,int lively)
         if(p[5]>=0)w+=p[5]==lively?3:-1;
         if(p[6]&&(C.st[0].shaped||C.st[1].shaped||C.st[2].shaped))w+=3;
         w=maxi(1,w);
-        weights[i]=recent_styles[0]==i?0:(recent_styles[1]==i||recent_styles[2]==i?w>>2:w);
+        weights[i]=recent_styles[0]==i||(x->groove&&styles[i-9].feel==2)?0:(recent_styles[1]==i||recent_styles[2]==i?w>>2:w);
         total+=weights[i];
     }
     int r=rnd(total);
     for(int i=9;i<NBAND;i++){if(r<weights[i])return i;r-=weights[i];}
     return 9;
 }
-static const Layout *choose_layout(Song *g)
+static int lasts(Song *g)                               /* seconds */
 {
     /* Keep the frame-to-second conversion explicit. Folding the 86-second
      * test makes the JL compiler emit a constant in the reserved ROM range. */
     static const volatile int frames_per_second=44100;
+    int d=0;
+    g->bars=layout_of(g)->n*2;
+    for(int t=0;t<g->bars*16;t++)d+=tick_frames(g,t);
+    return d/frames_per_second;
+}
+static const Layout *choose_layout(Song *g)
+{
     int best=1,off=9999,n=0,prev=0;
     uint8_t fits[12];
     for(int i=0;i<3;i++)for(int j=0;j<4;j++){
-        g->form=1+i*4+j;
+        set_form(g,1+i*4+j);
         const Layout *l=layout_of(g);
         if(j&&l->n==prev)break;
-        prev=l->n; g->bars=prev*2;
-        int d=0;
-        for(int t=0;t<prev*32;t++)d+=tick_frames(g,t);
-        d/=frames_per_second;
+        prev=l->n;
+        int d=lasts(g);
         if(d>=86&&d<=128)fits[n++]=g->form;
         if(absi(d-106)<off){best=g->form;off=absi(d-106);}
     }
-    g->form=n?fits[rnd(n)]:best;
+    set_form(g,n?fits[rnd(n)]:best);
+    for(int cut=1;cut<12&&lasts(g)+g->beat*2/1000>LONGEST;cut++)set_form(g,(g->form&15)+cut*16); /* and two beats to ring */
     return layout_of(g);
 }
 enum { KEEP_TUNE=1,HARMONIZE=2,SECOND=4 };
@@ -275,9 +281,11 @@ static void put_note(int t,int note,int d,int v,int l)
     if(v==MATE)vol=(vol&~1)|(l&1);
     *event_slot(g,g->n++)=ev_make(t,note,d,v,vol);
 }
-static void thin_song(Song *g, const uint16_t *mine)
+static void thin_song(Song *g, const uint16_t *mine, const char *kinds)
 {
-    const int budget = MAXEV - 102 - player_drums(0, mine);
+    const uint32_t dice = guy_rs;                              /* the same fills when they are counted and when they go in */
+    const int budget = MAXEV - 102 - player_drums(0, mine) - beat_plan(0, mine, kinds, g->bars >> 1);
+    guy_rs = dice;
     for(int pass=0;pass<10&&g->n>budget;pass++){
         int k=0,n=0;
         for(int i=0;i<g->n;i++){
@@ -301,7 +309,7 @@ static void thin_song(Song *g, const uint16_t *mine)
         }
         g->n=kept;
     }
-    player_drums(g, mine);
+    player_drums(g, mine); beat_plan(g, mine, kinds, g->bars >> 1);
     song_sort(g);
 }
 static void melody28(const Extra *x,int th)
@@ -387,7 +395,7 @@ static void play_texture(int i,const uint16_t *mine)
             if(last&&y->tagb)put_note(t,c_up(41,pc)+(e[1]+120)%12,e[2],BASS,e[3]+14);
         }
     }
-    if (mine) return; /* the player supplies the whole drum part */
+    if (mine) return; /* your beat, see beat_plan */
     int turn=!last&&l->x[i+1]!=ix&&y->fill&&x->nd?26:99;
     for(int j=0;j<x->nd;j++){
         const Stroke *s=x->dr+j;
@@ -412,7 +420,7 @@ static void arrange(Song *g,const Extra *x,int th,int other,int bs)
     FACT.style=g->style;const Style *y=styles+g->style-9;
     const Layout *l=choose_layout(g);
     g->bars=2*l->n;g->solo=l->solo;g->lift=x->copy>=4&&!y->nolift?l->mark:0;
-    g->theme=th;g->swing=g->loop?0:y->feel==1?85:y->sw;g->cup=0;g->n=0;
+    g->theme=th;g->swing=y->feel==1?85:y->sw;g->cup=0;g->n=0;
     C.lift_at=g->lift*32;C.bars=g->bars;
     FACT.th=th;FACT.score=bs;FACT.copy=x->copy;FACT.game=x->game;FACT.beat=!!x->groove;FACT.lift=g->lift;FACT.lot=0;
     for(int i=0;i<32;i++)g->ages[i]=x->own;
@@ -429,5 +437,10 @@ static void arrange(Song *g,const Extra *x,int th,int other,int bs)
         put_note(t,c_pit(fin+q[1]),d,LEAD,46);
         put_note(t,c_pit(fin+(y->pic&&C.mode&&q[2]==2?4:q[2])),d,MATE,34);
     }
-    thin_song(g,x->groove);
+    for(int i=0;i<l->n;i++){
+        int k=l->k[i];
+        FACT.kinds[i]=!i?'F':i==l->n-1?'Z':has_letter("so",k)?'N':has_letter("TH",k)||(i>=l->mark&&has_letter("UwnSx",k))?'F':
+            has_letter("tu",k)?'C':has_letter("ghvq",k)?'L':'M';
+    }
+    thin_song(g,x->groove,FACT.kinds);
 }

@@ -35,6 +35,7 @@ static int32_t isqrt(int32_t n)
 
 #define GENES 5
 typedef struct { uint8_t n, shiny, path[10], special; } Guy;  /* who he has been, and in path[5..9] his genes: 12 base bytes plus form at byte 85 */
+#include "guy_styles.h"
 typedef struct {
     uint8_t key, mode, bars, lift, theme;            /* lift: the two-bar cell where the key goes up, 0 = never */
     uint8_t solo, style, swing, form, loop;                      /* solo: the cell he leaves empty for you, 0 = none (a kept song) */
@@ -47,9 +48,9 @@ typedef struct {
     uint32_t no;
     char title[24];
     Guy guy;
+    Layout cut;                                      /* form over 12: its layout with parts taken out, see set_form */
     uint32_t ev[MAXEV];
 } Song;
-#include "guy_layout.h"
 
 /* a song event: tick 10 | note 7 | length 6 | voice 3 | loudness 6. A tick is a sixteenth. */
 #define EV_TICK(e) ((e) >> 22)
@@ -57,6 +58,9 @@ typedef struct {
 #define EV_DUR(e) (((e) >> 9) & 63u)
 #define EV_VOICE(e) (((e) >> 6) & 7u)
 #define EV_VEL(e) ((e) & 63u)
+/* a mark in a song with your beat: a hat with no loudness. Which of the ten drums play from there on (10 bits), and how much softer (3 bits) */
+#define IS_MARK(e) (EV_VOICE(e) == SHAKE && !EV_VEL(e) && EV_TICK(e) != 1023u)
+#include "guy_layout.h"
 
 /* r: ratio Q8, ix: mod depth, id: its decay Q15, at: attack step, de: decay Q15, su: sustain Q23, re: release Q15,
  * g: gain Q15, w: reverb send Q15
@@ -288,7 +292,8 @@ static Syl lyric[6][8];                              /* verse, title, coda, good
 static int lyric_add(Syl *to, int n, const Syl *s, int k) { for (int i = 0; i < k && n < 8; i++) to[n++] = s[i]; return n; }
 
 /* ---------- the song player ---------- */
-static struct { const Song *song; int32_t i, drum_i, tf; volatile int32_t tick, frac; volatile uint8_t on, done, mute, join; } seq;   /* mute: you are playing in the gap he left, so he keeps quiet there. join: he comes in exactly where your loop ends */
+static struct { const Song *song; int32_t i, drum_i, tf; volatile int32_t tick, frac; volatile uint8_t on, done, mute, join; uint32_t mask; int32_t soft; } seq;   /* mute: you are playing in the gap he left, so he keeps quiet there. join: he comes in exactly where your loop ends */
+static volatile uint8_t jam_on;                      /* he is answering you: his own tune steps back */
 #ifndef GUY_ON_EVENT
 #define GUY_ON_EVENT(e) ((void)0)                    /* called in the audio interrupt */
 #endif
@@ -345,7 +350,8 @@ static int32_t elen = 7000;
 static int32_t tick_frames(const Song *s, int32_t tick)
 {
     const int32_t base = s->beat * 11025 / 1000, over = s->duel ? 0 : tick - (s->bars - 4) * 16;
-    if (s->loop) return base; /* stay on the recorded grid through the ending */
+    if (s->loop == 1) return base;                             /* a 1.1.1 song: straight to the end */
+    if (s->loop == 2 && tick < 32) return base;                /* your loop rolls into the song without a seam */
     const Layout *l=layout_of(s); if(l)return style_tick(s,tick,base,over,l);
     if (over > 0) return base + ((base * over) >> 8);          /* he slows down at the end */
     return s->swing ? base + ((base * (tick & 1 ? -s->swing : s->swing)) >> 8) : base;   /* swing: long, short, long, short */
@@ -380,7 +386,9 @@ static void words_for(const Song *s)
         return;
     }
     const Layout *layout=layout_of(s);
-    if (layout ? n!=layout->n : n != 21 && n != 24) return;
+    if (layout ? n!=layout->n : n != 21 && n != 24 && !(s->form >> 4)) return;
+    uint8_t left[21];
+    const int nleft = !layout && s->form ? plain_cells(s->form >> 4, left) : 0;      /* a short one: which cells it still has */
     for (const char *c = s->title; *c; c++) h = (h * 31u + (uint8_t)*c) & 0xFFFFu;
     lyric_add(lyric[0], 0, VERSE[h % N_VERSE], 4); lyric_add(lyric[2], 0, CODA[(h >> 4) % N_CODA], 4); lyric_add(lyric[3], 0, GOODBYE, 2);
     const int title = lyric_title(s->title);
@@ -389,12 +397,13 @@ static void words_for(const Song *s)
     int visit = 0;                                             /* where his guest sings */
     for (int c = 0; c < 2 + lot && !visit; c++) {
         int k = 0;
-        for (int i = 0; i < s->n; i++) k += EV_TICK(s->ev[i]) >> 5 == COMES[lot][c] && EV_VOICE(s->ev[i]) == MATE && (EV_VEL(s->ev[i]) & 1u);
-        if (k > 2) visit = COMES[lot][c];
+        for (int i = 0; i < s->n; i++) k += (int)(EV_TICK(s->ev[i]) >> 5) == cell_at(left, nleft, COMES[lot][c]) && EV_VOICE(s->ev[i]) == MATE && (EV_VEL(s->ev[i]) & 1u);
+        if (k > 2 && !(nleft && COMES[lot][c] == 18)) visit = COMES[lot][c];      /* in a short song that cell has the title */
     }
     /* cell, words, how many, whose notes: 0 his tune, 1 his second part, 2 his guest; then 1 if it is only nonsense, round and round */
     struct { int cell, part, S, mate, scat; } parts[7] = { { 2, 4, vox_now[0].nsay, 0, 1 }, { 5, 4, vox_now[0].nsay, 0, 1 }, { 9, 0, 4, 0, 0 }, { lot ? 12 : 11, 1, title, 0, 0 },
-        { visit, 5, visit ? vox_now[1].nsay : 0, 2, 1 }, { lot ? 21 : 18, 1, title, 1, 0 }, { n - 2, 2, 4, 0, 0 } };
+        { visit, 5, visit ? vox_now[1].nsay : 0, 2, 1 }, { lot ? 21 : 18, 1, title, 1, 0 }, { nleft ? 19 : n - 2, 2, 4, 0, 0 } };
+    if (nleft) for (int p = 0; p < 7; p++) parts[p].cell = cell_at(left, nleft, parts[p].cell);
     if(layout){
         int first=find_cell(layout,"abcr",0,0),last=find_cell(layout,"TH",layout->mark,1);
         parts[0].cell=first; parts[1].cell=find_cell(layout,"abcr",first+1,0);
@@ -441,7 +450,7 @@ static void seq_cue(const Song *s, int join)         /* while seq.on is 0 */
     cue_band(s);
     words_for(s);
     const int32_t three = s->beat * 11025 / 1000 * 3 / 2;
-    seq.song = s; seq.i = seq.drum_i = 0; seq.tick = 0; seq.frac = 0; seq.done = 0; seq.mute = 0;
+    seq.song = s; seq.i = seq.drum_i = 0; seq.mask = 1023; seq.soft = 0; seq.tick = 0; seq.frac = 0; seq.done = 0; seq.mute = 0;
     elen = three < EL ? three : EL;                            /* three sixteenths, at half rate */
 }
 static void seq_start(const Song *s) { seq.on = 0; seq_cue(s, 0); seq.on = 1; }
@@ -473,9 +482,10 @@ static void seq_run(void)
         const uint32_t e = s->ev[seq.i++], cell = EV_TICK(e) >> 5;
         const int v = (int)EV_VOICE(e), n = (int)EV_NOTE(e), vel = (int)EV_VEL(e);
         if (v == LEAD && seq.mute && s->solo && cell - s->solo < 2u) continue;
+        if (IS_MARK(e)) { seq.mask = EV_NOTE(e) | (EV_DUR(e) & 7u) << 7; seq.soft = (int32_t)(EV_DUR(e) >> 3); continue; }
         const int p = v == MATE ? (vel & 1 ? GUEST_VOICE : MY_VOICE + (s->ages[31] & 7)) : played_on(s, v, cell);
         if (v == SNARE || v == KICK || v == SHAKE) strike(v, n, vel, (int32_t)EV_DUR(e) * tf);
-        else play_note(p, n, word && (v == LEAD || v == MATE) ? vel >> 1 : vel, (int32_t)EV_DUR(e) * tf, -1, 0, v>=PAD&&v<=BELL?v:0);   /* the words are in front, the tune under them */
+        else play_note(p, n, (word && (v == LEAD || v == MATE)) || (jam_on && v == LEAD) ? vel >> 1 : vel, (int32_t)EV_DUR(e) * tf, -1, 0, v>=PAD&&v<=BELL?v:0);   /* the words are in front, the tune under them */
         GUY_ON_EVENT(e);
     }
     /* A recorded kit occupies only the first two bars in the event list.
@@ -486,8 +496,14 @@ static void seq_run(void)
         while (seq.drum_i < s->n && EV_TICK(s->ev[seq.drum_i]) <= t) {
             uint32_t e = s->ev[seq.drum_i++];
             int v = EV_VOICE(e);
-            if (v != KICK && v != SNARE && v != SHAKE) continue;
-            strike(v, EV_NOTE(e), EV_VEL(e), EV_DUR(e) * tf);
+            if ((v != KICK && v != SNARE && v != SHAKE) || IS_MARK(e)) continue;
+            if (s->loop == 2) {
+                int d = 0;
+                while (d < NDRUM && (DRUMS[d][0] != v || DRUMS[d][1] != EV_NOTE(e))) d++;
+                if (d == NDRUM || !(seq.mask >> d & 1u)) continue;
+            }
+            const int vel = (int)EV_VEL(e) - seq.soft * 2;
+            strike(v, EV_NOTE(e), vel > 6 ? vel : 6, EV_DUR(e) * tf);
             GUY_ON_EVENT(e | ((uint32_t)(tick - t) << 22));
         }
     }

@@ -23,7 +23,7 @@ static void snd_event(uint32_t e);
 #endif
 
 /* ---------- between the main loop and the audio interrupt ---------- */
-enum { CMD_ON, CMD_OFF, CMD_STOP, CMD_DRUM, CMD_SKIP, CMD_TUNE, CMD_GUEST, CMD_VOX, CMD_CROON };
+enum { CMD_ON, CMD_OFF, CMD_STOP, CMD_DRUM, CMD_SKIP, CMD_TUNE, CMD_GUEST, CMD_VOX, CMD_CROON, CMD_SING };
 typedef struct { uint8_t op, p, note, vel; int32_t left, id, wait; } Cmd;
 #define NCMD 128u
 #define NSEV 128u
@@ -60,6 +60,7 @@ static void snd_genes(int op, int p, const int8_t *a)          /* whose voices t
 }
 static void snd_vox(int who, uint32_t n) { Cmd c = { CMD_VOX, (uint8_t)who, 0, 0, (int32_t)n, 0, 0 }; voice_from(n, &vox_now[who]); snd_push(&c); }   /* whose throat he sings with, or his guest */
 static void snd_croon(int note, int vel, int32_t frames) { Cmd c = { CMD_CROON, 0, (uint8_t)note, (uint8_t)vel, frames, 0, 0 }; snd_push(&c); }
+static void snd_sing(int i, int note, int vel, int32_t frames) { Cmd c = { CMD_SING, (uint8_t)i, (uint8_t)note, (uint8_t)vel, frames, 0, 0 }; snd_push(&c); }      /* one of his syllables */
 static void snd_event(uint32_t e)                              /* audio interrupt: a note of his song, for the eyes */
 {
     if (sev_w - sev_r >= NSEV) return;
@@ -77,6 +78,7 @@ static void game_audio(int32_t *out, uint32_t n)               /* audio interrup
         else if (c->op == CMD_SKIP) dl.skip[c->id & 31] = (uint16_t)(dl.skip[c->id & 31] | 1u << c->note);
         else if (c->op == CMD_VOX) voice_from((uint32_t)c->left, &VOX[c->p & 1]);
         else if (c->op == CMD_CROON) utter(VOX[0].say, 0, VOX[0].nsay, 0, c->note, c->left, c->vel, 0);
+        else if (c->op == CMD_SING) { const int k = c->p % VOX[0].nsay; utter(VOX[0].say, k, k + 1, 0, c->note, c->left, c->vel, 0); }
         else if (c->op >= CMD_TUNE) {
             const uint32_t w = (uint32_t)c->left;
             const int8_t a[GENES] = { (int8_t)w, (int8_t)(w >> 8), (int8_t)(w >> 16), (int8_t)(w >> 24), (int8_t)c->note };
@@ -90,7 +92,7 @@ static void game_audio(int32_t *out, uint32_t n)               /* audio interrup
 }
 
 /* ---------- him ---------- */
-enum { ASLEEP, WAIT, HEAR, THINK, TALK, GATHER, SING, SHELF, EVOLVE, ASK, LEAVE, EAT, HATCH, DARES, SHOW, COPY, BECOME, NAME, INTRO, TAP, DRUM, OFFER, BATTLE };   /* INTRO: the title, once, at power-on */
+enum { ASLEEP, WAIT, HEAR, THINK, TALK, GATHER, SING, SHELF, EVOLVE, ASK, LEAVE, EAT, HATCH, DARES, SHOW, COPY, BECOME, NAME, INTRO, TAP, DRUM, OFFER, BATTLE, MULL };   /* INTRO: the title, once, at power-on */
 #define BITE 420                                               /* ms: one bite, and how much of it the cookie is in the air */
 #define FALL 200
 #define LAID 1400                                              /* ms: how long he squirms before the egg is out */
@@ -124,7 +126,7 @@ static struct {
     uint8_t used_first;
     Held held[KEY_HI - KEY_LO + 1];                            /* in the order they were pressed */
     Guy guy, was;
-    char line[LONGEST_LINE + 8], script[LONGEST_SCRIPT + 8];
+    char line[LONGEST_LINE + 8], script[LONGEST_SCRIPT + 48];
     char *more;                                                /* the bubbles still to come, 0 = none */
     const char *text;                                          /* the bubble on screen */
     int32_t tlen;
@@ -145,6 +147,8 @@ static struct {
     struct { uint8_t n, k[6]; uint16_t t[6]; } dr;
     uint8_t ndgot, dgot[6], ntaps, drum_seen[NDRUM];
     uint16_t nhits;
+    int32_t ask_fix;                                           /* since when he waits for your word about your beat, 0 = he doesn't */
+    uint8_t mulled;                                            /* he has thought about your ditties, this visit */
     int32_t play, taps[8], fin, hit_at[NDRUM];       /* play: ms a beat, 0 = not set. fin: after which lap he starts, 0 = you are still at it */
     uint8_t toyed;                                             /* which of the knobs at the right you have turned, a bit each */
     int32_t revox, voxed;                                      /* knob 1 while an old song plays; the voice he has now, -1 = none yet */
@@ -247,6 +251,10 @@ static void candidates(const Song *s)                             /* right after
 static void musings(const Song *s)
 {
     candidates(s);
+    if(!layout_of(s) && s->form>>4){                           /* a short one of the old kind: to where the parts are now */
+        uint8_t left[21]; const int k=plain_cells(s->form>>4,left);
+        for(int i=0;i<32;i++)G.say[i]=i<k?G.say[left[i]]:"";
+    }
     uint8_t ok[32]; int n=0;
     for(int i=1;i<(s->bars>>1)-1;i++)if(*G.say[i] && (i<s->solo-1 || i>s->solo+2))ok[n++]=(uint8_t)i;
     const int chosen=n?ok[rnd(n)]:-1;
@@ -384,9 +392,10 @@ static void outfit(Guy *g)                                     /* what a new egg
     if (G.fresh[0] >= 0 && G.fresh[0] != 2 && G.fresh[0] != 3) { W[G.fresh[0]] = (uint8_t)G.fresh[1]; G.fresh[0] = -1; }
     wearing(g, W[5], W[0], W[4], W[1]);
 }
+static struct { uint8_t on, i, part; int8_t cur; int32_t si, end, at; Phrase fix; } M112;      /* the ditty he is thinking about, see guy_help112.h */
 static void new_visit(void)                                   /* G.used_say stays: old remarks wait their turn */
 {
-    R30.kind=0; G.npast = 0; G.used_first = 0;
+    R30.kind=0; G.npast = 0; G.used_first = 0; G.mulled = 0; M112.on = 0;
     G.past[0].n = 0; G.full = 0; G.nudges = 0;
     new_guy(&G.guy); set_who(&G.guy, G.heir); G.heir = rnd(1u << 14);
     G.shape = 0; G.fed = 0; G.cut = (uint8_t)(5 + rnd(4)); G.has_tune = 0; G.copy = 0; G.ngot = 0; G.nrec = 0; G.grew = 0;
@@ -735,7 +744,7 @@ static void struck(int d)
 static void start_loop(int32_t beat, int32_t at, int32_t now)
 {
     dl.on = 0; RING_PUBLISH();
-    G.play = beat; G.nhits = 0; G.fin = 0; G.saying = ""; G.at = at; uh_note = 48 + G.key;
+    G.play = beat; G.nhits = 0; G.fin = 0; G.ask_fix = 0; G.saying = ""; G.at = at; uh_note = 48 + G.key;
     dl.tf = beat * 11025 / 1000; dl.tick = 0; dl.frac = 0; dl.lap = 0; dl.last = 0; dl.click = 1; dl.wait = (maxi(0, at - now) * 44) & ~31;
     for (int i = 0; i < 32; i++) { dl.grid[i] = 0; dl.skip[i] = 0; }
     for (int i = 0; i < NDRUM; i++) G.drum_seen[i] = dl.fired[i];
@@ -765,7 +774,7 @@ static void tap_in(int32_t now)                                /* 4 to 8 taps; a
 static void drum_in(int d, int32_t now)
 {
     struck(d); G.hit_at[d] = now;
-    if (G.fin) return;
+    if (G.fin || G.ask_fix) return;
     const LoopAt a = loop_at();
     const int32_t q = step_len(); /* always use the nearest sixteenth */
     int32_t pos = a.tick * q + a.frac - a.wait - LATE;
@@ -815,6 +824,11 @@ static void write_song(int32_t now)                            /* he keeps your 
     int32_t left = loop_left();
     for (G.fin = dl.lap + 1; left < need; left += lap) G.fin++;
 }
+static void jam_heard(int p);
+static void jam_clear(void);
+static void drums_done(int32_t now);
+static void answer_fix(int yes, int32_t now);
+static void mull_answer(int yes, int32_t now);
 static void key_down(int note, int32_t now)                    /* a key of the FM-1, F3..G5 */
 {
     if(menu29>=0)return;
@@ -827,7 +841,7 @@ static void key_down(int note, int32_t now)                    /* a key of the F
         hold_key(note, -1, now, 0, 0, 0); G.held[G.nheld - 1].pick = 1; G.last_up = now; go(HATCH, now);
         return;
     }
-    if (G.st == HATCH || G.st == OFFER || G.st == BATTLE) return;      /* at the tournament you only watch */
+    if (G.st == HATCH || G.st == OFFER || G.st == BATTLE || G.st == MULL) return;      /* at the tournament you only watch */
     if (drums_on()) {
         const int d = KEYDRUM[note - KEY_LO];
         hold_key(note, -1, now, 0, 0, 0); G.held[G.nheld - 1].pick = 1; G.last_up = now;
@@ -850,6 +864,7 @@ static void key_down(int note, int32_t now)                    /* a key of the F
     tune(&key, &mode, &beat);
     const int shape = G.st == SHOW || G.st == COPY ? 0 : G.shape, n = SHAPE_N[shape], vo = voice_now(), p0 = deg_pitch(key, mode, w), gap = soloing();
     for (int i = 0; i < n; i++) snd_on(vo, p0 + SHAPE[shape][i], LOUD[n] * ((G.st == SING && !gap) || G.st == SHOW ? 2 : 4) >> 2, -1, note, 0);
+    if (G.st == SING && !gap) jam_heard(p0);
     int rec = -1, sum = 0;
     for (int i = 0; i < G.nrec; i++) sum += G.rec[i].n + 1;
     if (gap && sum < 54 && G.nrec < NREC) {                    /* the gap is yours: he sings along a third up, a breath behind */
@@ -910,7 +925,7 @@ static int white_of(const Song *s, int n, int up)                    /* which wh
 }
 static void play_song(int join)                                    /* start `sung`, with whoever drops by */
 {
-    F.ndots = 0; F.lead = F.lead2 = F.duet = -1; G.saying = ""; G.cell = -1; G.guest_in = 0;
+    jam_clear(); F.ndots = 0; F.lead = F.lead2 = F.duet = -1; G.saying = ""; G.cell = -1; G.guest_in = 0;
     G.has_guest = (uint8_t)guest_of(&sung, &G.guest);
     if (G.has_guest) {
         int8_t a[GENES];
@@ -982,10 +997,12 @@ static void game_button(int32_t now)                           /* PLAY */
     if (G.st == BATTLE) { hurry(now); return; }
     if (G.st == TALK && G.next == TAP && !G.more) { hush_text(); go(TAP, now); }      /* no need to hear him out */
     if (G.st == INTRO) go(ASLEEP, now);
+    else if (G.st == MULL) mull_answer(1, now);
     else if (G.st == TAP) tap_in(now);
     else if (G.st == DRUM) {                                   /* done. Right after the taps it is one more kick */
         if (G.fin) return;
-        if (G.nhits && dl.lap >= 1) write_song(now); else drum_in(0, now);
+        if (G.ask_fix) answer_fix(1, now);
+        else if (G.nhits && dl.lap >= 1) drums_done(now); else drum_in(0, now);
     } else if (G.st == SING) {
         snd_stop(); if (!G.replay) keep_song();
         if (G.replay) open_shelf(now);
@@ -1018,6 +1035,8 @@ static void game_pad(int i, int32_t now)                       /* the twelve but
     }
     if (i == PLAYPAD) { game_button(now); return; }
     if(menu29>=0)return;
+    if (G.st == MULL) { if (i == 11) mull_answer(0, now); return; }
+    if (i == 11 && G.st == DRUM && G.ask_fix) { answer_fix(0, now); return; }
     const int d = PADDRUM[i];
     if (G.st == TAP) tap_in(now); else if (G.st == DRUM) drum_in(d, now); else if (G.st == COPY && G.game == 5) copy_drum(d, now);
 }
@@ -1086,9 +1105,13 @@ static void fanfare(void)                                      /* each change is
     snd_on(BELL, deg_pitch(G.key, G.mode, 14), 26, 9000, -2, 0);
     clear_throat(); croon(22000, 40);                          /* and he tries his voice */
 }
-static void ask_tempo(int32_t now)                             /* "stop stop stop" is the one you hear most */
+static uint32_t wb(int w) { return w >= 0 && w < 16 ? 1u << (WHITE[w] - KEY_LO) : 0; }
+#include "guy_help112.h"
+static void ask_tempo(int32_t now, const char *first)                             /* "stop stop stop" is the one you hear most */
 {
     const char *s;
+    if (!G.mulled) { G.mulled = 1; if (worst_ditty() >= 0) { talk(MULLED, 0, 0, MULL, 0, now); return; } }
+    if (first) lead_in(first, 0);
     if (G.fed > 15 && rnd(2)) s = PICK(STUFFED); else if (rnd(4)) s = PICK(READY); else s = READY[0];
     G.again = 0; G.ntaps = 0; G.saying = ""; lead_in(s, 0); lead_in(PICK(WHEEL), 0); lead_in(TEMPTED[G.dream], 0); talk(TAPIT, 0, 0, TAP, 0, now);
 }
@@ -1106,7 +1129,7 @@ static void cut_in(int32_t now)
         if (h->idx >= 0) { G.past[G.npast].d[h->idx] = (uint16_t)clampi(now - h->at, 20, 8000); h->idx = -1; }
     }
     G.chomps = (uint8_t)eat_phrase(); G.fed = (uint8_t)(G.fed + G.chomps); G.ate[G.npast++] = G.chomps; G.nudges = 0; G.full = 0; F.flinch = 256;
-    if (rnd(1000) < ultimate_odds(G.fed, G.copy)) talk(PICK(UNDONE), 0, 0, BECOME, 0, now); else ask_tempo(now);
+    if (rnd(1000) < ultimate_odds(G.fed, G.copy)) talk(PICK(UNDONE), 0, 0, BECOME, 0, now); else ask_tempo(now, 0);
 }
 
 static void game_step(int32_t now)                           /* each pass of the main loop */
@@ -1163,9 +1186,11 @@ static void game_step(int32_t now)                           /* each pass of the
             if (d == 0) F.bob = maxi(F.bob, 130);
             if (d == 9) F.mouth = 256;
         }
-        if (!G.fin && (dl.lap >= 14 || (!G.nhits && dl.lap >= 4))) write_song(now);      /* 32 bars, or 8 if you don't drum */
+        if (G.ask_fix) { if (now - G.ask_fix > 12000) answer_fix(0, now); }      /* no word: no */
+        else if (!G.fin && (dl.lap >= 14 || (!G.nhits && dl.lap >= 4))) write_song(now);      /* 32 bars, or 8 if you don't drum */
         if (G.fin && dl.lap >= G.fin - 1 && loop_left() <= dl.tf * 4) { dl.last = 1; go(SING, now); begin(1); }
         break;
+    case MULL: mull_step(now); break;
     case SHOW:                                                 /* he plays, the keys light up */
         if (G.game == 5) {
             if (G.si < G.dr.n && el >= 700 + slowly(G.dr.t[G.si])) { const int d = G.dr.k[G.si++]; struck(d); G.hit_at[d] = now; G.cur_end = now + 300; }
@@ -1247,7 +1272,8 @@ static void game_step(int32_t now)                           /* each pass of the
         }
         if (now - G.t_at > G.tlen * 38 + (G.more ? 850 + G.tlen * 12 : G.next == ASK ? 1700 : G.next == SING ? 1200 : 2200)) {
             if (G.more) bubble(now);
-            else if (G.next == GATHER) ask_tempo(now);
+            else if (G.next == GATHER) ask_tempo(now, 0);
+            else if (G.next == MULL) { hush_text(); start_mull(now); }
             else if (G.next == DARES) dare(now);
             else if (G.next == BECOME) { hush_text(); G.was = G.guy; grow_ultimate(&G.guy); str_add(G.line, 0, sizeof G.line, myself(&G.guy), 0, 0); fanfare(); go(EVOLVE, now); }
             else if (G.next == SHOW) { hush_text(); G.si = 0; G.cur = -1; set_game(now); go(SHOW, now); }
@@ -1258,6 +1284,7 @@ static void game_step(int32_t now)                           /* each pass of the
         break; }
     case SING:
         if (G.nrec) echo_back();
+        jam_step();
         {
             const int32_t tick = seq.tick, c = tick >> 5;
             const int on = seq.on;
@@ -1294,7 +1321,6 @@ static void game_step(int32_t now)                           /* each pass of the
 /* ---------- the lights: each key is off, dim or lit ---------- */
 static uint32_t led_on, led_dim;                               /* 27 bits each, bit 0 = F3 */
 static uint32_t led_pads, led_pad_dim;                         /* 12 bits each: the buttons over the keys, as in PADDRUM */
-static uint32_t wb(int w) { return w >= 0 && w < 16 ? 1u << (WHITE[w] - KEY_LO) : 0; }
 static uint32_t bb(int b) { return b >= 0 && b < 11 ? 1u << (BLACK[b] - KEY_LO) : 0; }
 static int tri(int32_t now, int p) { int x = now / p % 30; return x < 16 ? x : 30 - x; }   /* up and down the white keys */
 static void battle_lights(int32_t now, int32_t el);
@@ -1318,11 +1344,13 @@ static void game_lights(int32_t now)
     int key, mode;
     int32_t beat;
     if (st == OFFER) { led_pads = now / 300 & 1 ? 1u << PLAYPAD : 0; led_pad_dim = 0; led_on = 0; led_dim = 0x7ffffffu; return; }      /* only PLAY matters */
+    if (st == MULL) { led_on = M112.on && now < M112.end ? wb(M112.cur) : 0; led_dim = 0; led_pad_dim = 0; led_pads = M112.on && M112.part > 1 && (now / 300 & 1) ? 1u << PLAYPAD | 1u << 11 : 0; return; }
     if (st == BATTLE) { battle_lights(now, el); return; }
     if (drums_on()) {
         uint32_t pads = 0, glow = 0;
         for (int d = 0; d < NDRUM; d++) if (now - G.hit_at[d] < 110) pads |= 1u << DRUMPAD[d];
         if (st == TAP) pads = (now / 220 & 1) || (G.ntaps && now - G.taps[G.ntaps - 1] < 110) ? 1u << PLAYPAD : 0;
+        else if (st == DRUM && G.ask_fix) pads = now / 300 & 1 ? 1u << PLAYPAD | 1u << 11 : 0;
         else if (st == DRUM) { glow = 0xBFF; dim = 0x7ffffffu; if (!G.fin && G.nhits && dl.lap >= 1 && (now / 400 & 1)) pads |= 1u << PLAYPAD; }
         else if (st == COPY && el > 300) { const int shown = mini(G.dr.n, 1 + (el - 300) / 450); for (int i = 0; i < shown; i++) glow |= 1u << DRUMPAD[G.dr.k[i]]; }   /* what he struck stays as a clue */
         for (int i = 0; i < G.nheld; i++) on |= 1u << (G.held[i].note - KEY_LO);
@@ -1364,7 +1392,7 @@ static void game_lights(int32_t now)
         if (st == SHOW && now < G.cur_end) on |= wb(G.cur);
         if (st == SING) {
             if (F.mouth > 40) { on |= wb(F.lead); on |= wb(F.lead2); }
-            if (soloing()) for (int i = 0; i < 16; i++) dim |= wb(i);
+            if (soloing()) solo_lights(&on, &dim);
             if (F.bell30>0) on |= wb(F.twinkle);
         }
         on |= (G.shape ? bb(G.shape - 1) : 0) | (G.hold ? bb(HOLD) : 0);
@@ -1702,7 +1730,7 @@ static void game_draw(int32_t now)                             /* 25 times a sec
         }
     }
     int saylen = 0;
-    const int told = st == TAP || (drumming && G.fin);
+    const int told = st == TAP || st == MULL || (drumming && (G.fin || G.ask_fix));
     if ((sing && !gap) || told) while (G.saying[saylen]) saylen++;
     const int saying = sing && saylen && now - G.say_at < saylen * 38 + 1350;
     for (int i = 0; i < F.ndots; i++) if (F.dots[i].who) {     /* everything sung floats up out of a head: cookies are your notes, music notes his, hearts his guest's */
@@ -1756,7 +1784,7 @@ static void game_draw(int32_t now)                             /* 25 times a sec
     const int aloud = saying || (told && saylen);
     if ((st == TALK && G.tlen) || aloud) {                    /* what he says. While he sings, a word about this part of the song */
         const char *words = aloud ? G.saying : G.text;
-        char translated[LONGEST_SCRIPT+8];
+        char translated[sizeof G.script];
         if(G.total<500 && (saying||(!told&&alien_talk(words))) && (aloud?saylen:G.tlen)<(int)sizeof translated){
             tongue(words,translated,G.total);words=translated;
         }
@@ -1766,7 +1794,8 @@ static void game_draw(int32_t now)                             /* 25 times a sec
     if (zz) text_mid(G.guy.n ? "play to wake him" : "pick one note", 20);
     if (hatching) { char s[24]; key_name(s, sizeof s, G.key, G.mode); text_mid(s, 20); }
     if (st == TAP) for (int i = 0; i < 8; i++) rect(58 + i * 16, 220, 12, 12, i < G.ntaps ? CREAM : i < 4 ? INK : sky_colour(190));      /* a box a tap; four will do */
-    if (drumming && !G.fin) {                                  /* two bars of boxes: hats on top, snares, kicks. A light runs along; under it, how long you have */
+    if ((drumming && G.ask_fix) || (st == MULL && M112.on && M112.part > 1)) { text_n(8, 222, "play: yes", 1000, CREAM); text_n(232 - text_px("rec: no"), 222, "rec: no", 1000, CREAM); }
+    if (drumming && !G.fin && !G.ask_fix) {                                  /* two bars of boxes: hats on top, snares, kicks. A light runs along; under it, how long you have */
         static const uint16_t LANE[3] = { D_H | D_O | D_R | D_X, SNARES | D_U, D_K | D_T };
         const uint16_t faint = sky_colour(190);
         const LoopAt a = loop_at();
@@ -1811,7 +1840,7 @@ static void game_draw(int32_t now)                             /* 25 times a sec
             str_add(s, 0, sizeof s, "by @", '@', name_of(guy)); text_mid(s, 222);
             if (pickd->cup) paste(PIC_BITS[(pickd->cup - 1) % 3], 206, 180, 1, 0);
         }
-    } else if (!zz && !hatching && st != LEAVE && st != TAP && st != OFFER) {                           /* the key, and what the black keys are doing */
+    } else if (!zz && !hatching && st != LEAVE && st != TAP && st != OFFER && st != MULL && !(drumming && G.ask_fix)) {                           /* the key, and what the black keys are doing */
         char s[24];
         key_name(s, sizeof s, key, mode); text_n(8, 222, s, 1000, CREAM);
         str_add(s, str_add(s, 0, sizeof s, G.shape ? SHAPE_NAME[G.shape] : "", 0, 0), sizeof s, G.hold ? " hold" : "", 0, 0);
